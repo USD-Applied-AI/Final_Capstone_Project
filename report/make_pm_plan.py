@@ -16,7 +16,7 @@ from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 from matplotlib.patches import FancyBboxPatch, Patch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "Assignment_2" / "ClinReady_A2_Project_Management_Plan.pdf"
+OUT = ROOT / "Assignment_2" / "Gaurav_Kulkarni_Assignment_2.1.pdf"
 OWNER = "Gaurav Kulkarni"
 INK, INK2, GRID = "#191919", "#666666", "#e7e7e7"
 D = lambda m, d: dt.date(2026, m, d)  # noqa: E731

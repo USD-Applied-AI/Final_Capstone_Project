@@ -36,3 +36,6 @@ Assignment_*/
 report/*.docx
 report/*.pdf
 ClinReady_Introduction_Draft.docx
+
+# downloaded result bundles (large; extracted contents are tracked instead)
+*.zip

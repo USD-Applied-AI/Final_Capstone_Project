@@ -1,0 +1,489 @@
+{
+  "sweep": [
+    {
+      "model": "distilbert-base-uncased",
+      "lr": 0.0,
+      "max_len": 256,
+      "params_m": 67.0,
+      "epochs_run": 3,
+      "train_min": 0.9,
+      "hardware": "Tesla T4",
+      "val_macro_f1": 0.7597,
+      "val_accuracy": 0.8552,
+      "test_macro_f1": 0.7766,
+      "test_binary_f1": 0.841,
+      "ms_per_chunk": 2.437,
+      "short": "DistilBERT"
+    },
+    {
+      "model": "nlpie/tiny-biobert",
+      "lr": 0.0001,
+      "max_len": 256,
+      "params_m": 13.9,
+      "epochs_run": 3,
+      "train_min": 8.3,
+      "hardware": "NVIDIA GeForce MX450",
+      "val_macro_f1": 0.7577,
+      "val_accuracy": 0.8569,
+      "test_macro_f1": 0.7484,
+      "test_binary_f1": 0.8349,
+      "ms_per_chunk": 15.191,
+      "short": "TinyBioBERT"
+    },
+    {
+      "model": "distilbert-base-uncased",
+      "lr": 0.0,
+      "max_len": 256,
+      "params_m": 67.0,
+      "epochs_run": 3,
+      "train_min": 0.9,
+      "hardware": "Tesla T4",
+      "val_macro_f1": 0.7509,
+      "val_accuracy": 0.8502,
+      "test_macro_f1": 0.7532,
+      "test_binary_f1": 0.8287,
+      "ms_per_chunk": 1.994,
+      "short": "DistilBERT"
+    },
+    {
+      "model": "nlpie/distil-biobert",
+      "lr": 0.0,
+      "max_len": 256,
+      "params_m": 65.8,
+      "epochs_run": 3,
+      "train_min": 1.0,
+      "hardware": "Tesla T4",
+      "val_macro_f1": 0.7501,
+      "val_accuracy": 0.8502,
+      "test_macro_f1": 0.7456,
+      "test_binary_f1": 0.8379,
+      "ms_per_chunk": 1.955,
+      "short": "DistilBioBERT"
+    },
+    {
+      "model": "nlpie/distil-biobert",
+      "lr": 0.0,
+      "max_len": 256,
+      "params_m": 65.8,
+      "epochs_run": 3,
+      "train_min": 0.9,
+      "hardware": "Tesla T4",
+      "val_macro_f1": 0.7493,
+      "val_accuracy": 0.8502,
+      "test_macro_f1": 0.7479,
+      "test_binary_f1": 0.8364,
+      "ms_per_chunk": 1.919,
+      "short": "DistilBioBERT"
+    },
+    {
+      "model": "nlpie/tiny-biobert",
+      "lr": 0.0,
+      "max_len": 256,
+      "params_m": 13.9,
+      "epochs_run": 3,
+      "train_min": 10.5,
+      "hardware": "NVIDIA GeForce MX450",
+      "val_macro_f1": 0.7409,
+      "val_accuracy": 0.8418,
+      "test_macro_f1": 0.715,
+      "test_binary_f1": 0.8093,
+      "ms_per_chunk": 16.617,
+      "short": "TinyBioBERT"
+    },
+    {
+      "model": "microsoft/MiniLM-L12-H384-uncased",
+      "lr": 0.0,
+      "max_len": 256,
+      "params_m": 33.4,
+      "epochs_run": 3,
+      "train_min": 0.8,
+      "hardware": "Tesla T4",
+      "val_macro_f1": 0.713,
+      "val_accuracy": 0.8199,
+      "test_macro_f1": 0.714,
+      "test_binary_f1": 0.8104,
+      "ms_per_chunk": 1.91,
+      "short": "MiniLM-L12"
+    },
+    {
+      "model": "nlpie/tiny-biobert",
+      "lr": 0.0001,
+      "max_len": 128,
+      "params_m": 13.9,
+      "epochs_run": 3,
+      "train_min": 5.0,
+      "hardware": "NVIDIA GeForce MX450",
+      "val_macro_f1": 0.6883,
+      "val_accuracy": 0.7963,
+      "test_macro_f1": 0.6808,
+      "test_binary_f1": 0.7733,
+      "ms_per_chunk": 12.228,
+      "short": "TinyBioBERT"
+    },
+    {
+      "model": "nreimers/MiniLM-L6-H384-uncased",
+      "lr": 0.0,
+      "max_len": 128,
+      "params_m": 22.7,
+      "epochs_run": 3,
+      "train_min": 7.5,
+      "hardware": "NVIDIA GeForce MX450",
+      "val_macro_f1": 0.5148,
+      "val_accuracy": 0.7104,
+      "test_macro_f1": 0.508,
+      "test_binary_f1": 0.5965,
+      "ms_per_chunk": 13.648,
+      "short": "MiniLM-L6"
+    },
+    {
+      "model": "microsoft/MiniLM-L12-H384-uncased",
+      "lr": 0.0,
+      "max_len": 256,
+      "params_m": 33.4,
+      "epochs_run": 3,
+      "train_min": 0.8,
+      "hardware": "Tesla T4",
+      "val_macro_f1": 0.4751,
+      "val_accuracy": 0.7037,
+      "test_macro_f1": 0.4761,
+      "test_binary_f1": 0.7804,
+      "ms_per_chunk": 1.754,
+      "short": "MiniLM-L12"
+    },
+    {
+      "model": "nreimers/MiniLM-L6-H384-uncased",
+      "lr": 0.0001,
+      "max_len": 128,
+      "params_m": 22.7,
+      "epochs_run": 3,
+      "train_min": 8.6,
+      "hardware": "NVIDIA GeForce MX450",
+      "val_macro_f1": 0.3431,
+      "val_accuracy": 0.6263,
+      "test_macro_f1": 0.3387,
+      "test_binary_f1": 0.4022,
+      "ms_per_chunk": 14.033,
+      "short": "MiniLM-L6"
+    }
+  ],
+  "best": {
+    "model": "distilbert-base-uncased",
+    "lr": 5e-05,
+    "hardware": "Tesla T4",
+    "val": {
+      "accuracy": 0.8552,
+      "macro_f1": 0.7597,
+      "binary_not_ready_f1": 0.8397
+    },
+    "test": {
+      "accuracy": 0.8594,
+      "macro_f1": 0.7766,
+      "binary_not_ready_f1": 0.841,
+      "ms_per_chunk": 2.437
+    },
+    "per_class_test": {
+      "clean": 0.876,
+      "ocr_noise": 0.991,
+      "shuffled": 0.086,
+      "phi": 0.981,
+      "fragment": 0.949
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "val_loss": 0.4372,
+        "val_accuracy": 0.8451,
+        "val_macro_f1": 0.7465,
+        "elapsed_s": 15.8
+      },
+      {
+        "epoch": 2,
+        "val_loss": 0.4076,
+        "val_accuracy": 0.8485,
+        "val_macro_f1": 0.7486,
+        "elapsed_s": 32.1
+      },
+      {
+        "epoch": 3,
+        "val_loss": 0.3928,
+        "val_accuracy": 0.8552,
+        "val_macro_f1": 0.7597,
+        "elapsed_s": 48.6
+      }
+    ],
+    "train_seconds": 52.9
+  },
+  "comparison": {
+    "Rule-based": {
+      "macro_f1": 0.646,
+      "accuracy": 0.724,
+      "binary_f1": 0.768,
+      "per_class": {
+        "clean": 0.745,
+        "ocr_noise": 0.864,
+        "shuffled": 0.0,
+        "phi": 0.995,
+        "fragment": 0.625
+      }
+    },
+    "TF-IDF + LR": {
+      "macro_f1": 0.543,
+      "accuracy": 0.701,
+      "binary_f1": 0.627,
+      "per_class": {
+        "clean": 0.765,
+        "ocr_noise": 0.905,
+        "shuffled": 0.034,
+        "phi": 0.967,
+        "fragment": 0.044
+      }
+    },
+    "TinyBioBERT": {
+      "macro_f1": 0.748,
+      "accuracy": 0.849,
+      "binary_f1": 0.835,
+      "per_class": {
+        "clean": 0.872,
+        "ocr_noise": 0.991,
+        "shuffled": 0.0,
+        "phi": 0.939,
+        "fragment": 0.94
+      }
+    },
+    "DistilBERT": {
+      "macro_f1": 0.777,
+      "accuracy": 0.859,
+      "binary_f1": 0.841,
+      "per_class": {
+        "clean": 0.876,
+        "ocr_noise": 0.991,
+        "shuffled": 0.086,
+        "phi": 0.981,
+        "fragment": 0.949
+      }
+    }
+  },
+  "gate": {
+    "gate_offline_no_neural": {
+      "name": "gate_offline_no_neural",
+      "provider": "offline",
+      "neural_classifier": false,
+      "models": {
+        "extraction": "llama-3.3-70b-versatile",
+        "context_dq": "llama-3.3-70b-versatile",
+        "remediation_advisor": "llama-3.1-8b-instant",
+        "rag_chat": "llama-3.3-70b-versatile"
+      },
+      "n_files": 31,
+      "gate_confusion": {
+        "tp_not_ready_caught": 11,
+        "fp_ready_flagged": 3,
+        "fn_not_ready_missed": 5,
+        "tn_ready_approved": 4
+      },
+      "gate_precision": 0.786,
+      "gate_recall": 0.688,
+      "gate_f1": 0.733,
+      "degraded_kept_out_of_vector_db": "11/16",
+      "clean_content_available_in_vector_db": "8/14",
+      "per_variant": {
+        "clean": {
+          "n": 7,
+          "flagged_not_ready": 3,
+          "approved": 4,
+          "duplicate": 0
+        },
+        "phi_injected": {
+          "n": 2,
+          "flagged_not_ready": 2,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "ocr_noise": {
+          "n": 3,
+          "flagged_not_ready": 3,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "missing_sections": {
+          "n": 4,
+          "flagged_not_ready": 1,
+          "approved": 3,
+          "duplicate": 0
+        },
+        "truncated": {
+          "n": 1,
+          "flagged_not_ready": 0,
+          "approved": 1,
+          "duplicate": 0
+        },
+        "structure_lost": {
+          "n": 2,
+          "flagged_not_ready": 2,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "scanned": {
+          "n": 2,
+          "flagged_not_ready": 2,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "shuffled": {
+          "n": 2,
+          "flagged_not_ready": 1,
+          "approved": 1,
+          "duplicate": 0
+        },
+        "clean_converted": {
+          "n": 7,
+          "flagged_not_ready": 3,
+          "approved": 2,
+          "duplicate": 2
+        },
+        "exact_copy": {
+          "n": 1,
+          "flagged_not_ready": 0,
+          "approved": 0,
+          "duplicate": 1
+        }
+      },
+      "exact_duplicate_detection": "1/1",
+      "cross_format_duplicate_detection": "2/7",
+      "metadata_field_accuracy": {
+        "nct_id": 0.429,
+        "phase": 0.571,
+        "doc_type": 0.857,
+        "sponsor": 0.571,
+        "title": 0.429,
+        "primary_endpoints": 0.0
+      },
+      "total_cost_usd": 0.0,
+      "mean_seconds_per_doc": 3.17
+    },
+    "gate_offline_with_neural": {
+      "name": "gate_offline_with_neural",
+      "provider": "offline",
+      "neural_classifier": true,
+      "models": {
+        "extraction": "llama-3.3-70b-versatile",
+        "context_dq": "llama-3.3-70b-versatile",
+        "remediation_advisor": "llama-3.1-8b-instant",
+        "rag_chat": "llama-3.3-70b-versatile"
+      },
+      "n_files": 31,
+      "gate_confusion": {
+        "tp_not_ready_caught": 12,
+        "fp_ready_flagged": 3,
+        "fn_not_ready_missed": 4,
+        "tn_ready_approved": 4
+      },
+      "gate_precision": 0.8,
+      "gate_recall": 0.75,
+      "gate_f1": 0.774,
+      "degraded_kept_out_of_vector_db": "12/16",
+      "clean_content_available_in_vector_db": "8/14",
+      "per_variant": {
+        "clean": {
+          "n": 7,
+          "flagged_not_ready": 3,
+          "approved": 4,
+          "duplicate": 0
+        },
+        "phi_injected": {
+          "n": 2,
+          "flagged_not_ready": 2,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "ocr_noise": {
+          "n": 3,
+          "flagged_not_ready": 3,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "missing_sections": {
+          "n": 4,
+          "flagged_not_ready": 1,
+          "approved": 3,
+          "duplicate": 0
+        },
+        "truncated": {
+          "n": 1,
+          "flagged_not_ready": 0,
+          "approved": 1,
+          "duplicate": 0
+        },
+        "structure_lost": {
+          "n": 2,
+          "flagged_not_ready": 2,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "scanned": {
+          "n": 2,
+          "flagged_not_ready": 2,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "shuffled": {
+          "n": 2,
+          "flagged_not_ready": 2,
+          "approved": 0,
+          "duplicate": 0
+        },
+        "clean_converted": {
+          "n": 7,
+          "flagged_not_ready": 3,
+          "approved": 2,
+          "duplicate": 2
+        },
+        "exact_copy": {
+          "n": 1,
+          "flagged_not_ready": 0,
+          "approved": 0,
+          "duplicate": 1
+        }
+      },
+      "exact_duplicate_detection": "1/1",
+      "cross_format_duplicate_detection": "2/7",
+      "metadata_field_accuracy": {
+        "nct_id": 0.429,
+        "phase": 0.571,
+        "doc_type": 0.857,
+        "sponsor": 0.571,
+        "title": 0.429,
+        "primary_endpoints": 0.0
+      },
+      "total_cost_usd": 0.0,
+      "mean_seconds_per_doc": 3.96
+    }
+  },
+  "rag": {
+    "name": "rag_test_docs",
+    "provider": "offline",
+    "n_questions": 35,
+    "chunks": {
+      "gated": 1576,
+      "ungated": 2088
+    },
+    "gated": {
+      "context_precision": 0.286,
+      "context_recall": 0.171,
+      "answer_correctness": 0.081,
+      "faithfulness": 0.847
+    },
+    "ungated": {
+      "context_precision": 0.238,
+      "context_recall": 0.143,
+      "answer_correctness": 0.066,
+      "faithfulness": 0.847
+    },
+    "delta_gated_minus_ungated": {
+      "context_precision": 0.048,
+      "context_recall": 0.028,
+      "answer_correctness": 0.015,
+      "faithfulness": 0.0
+    }
+  }
+}

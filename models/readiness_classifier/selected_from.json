@@ -1,15 +1,15 @@
 {
-  "run": "readiness_tiny-biobert_lr0.0001_len256",
-  "model": "nlpie/tiny-biobert",
-  "lr": 0.0001,
+  "run": "readiness_distilbert-base-uncased_lr5e-05_len256",
+  "model": "distilbert-base-uncased",
+  "lr": 5e-05,
   "max_len": 256,
-  "params_m": 13.9,
+  "params_m": 67.0,
   "epochs_run": 3,
-  "train_min": 8.3,
-  "hardware": "NVIDIA GeForce MX450",
-  "val_macro_f1": 0.7577,
-  "val_accuracy": 0.8569,
-  "test_macro_f1": 0.7484,
-  "test_binary_f1": 0.8349,
-  "ms_per_chunk": 15.191
+  "train_min": 0.9,
+  "hardware": "Tesla T4",
+  "val_macro_f1": 0.7597,
+  "val_accuracy": 0.8552,
+  "test_macro_f1": 0.7766,
+  "test_binary_f1": 0.841,
+  "ms_per_chunk": 2.437
 }

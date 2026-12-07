@@ -267,7 +267,7 @@ Two model families on identical splits (split by document):
 | | Model | Notes |
 |---|---|---|
 | Baseline | TF-IDF (word 1-2-grams + char 2-5-grams) → logistic regression | traditional ML |
-| Neural | DistilBERT (66M params) fine-tuned end-to-end | 6 transformer layers, 768 hidden, 12 heads, GELU; classification head on [CLS]; cross-entropy; AdamW; linear warm-up 10% → decay; fp16; grad-clip 1.0; early stopping on val macro-F1 |"""),
+| Neural | TinyBioBERT (14M params, biomedical) fine-tuned end-to-end | 4 transformer layers, 312 hidden, 12 heads, GELU; pooled [CLS] → dropout → linear(5); cross-entropy; AdamW (lr 1e-4, wd 0.01); linear warm-up 10% → decay; fp16; grad-clip 1.0; batch 16; ≤3 epochs, early stopping on val macro-F1 |"""),
     code(SETUP),
     code("""import torch
 from clinready.training.dataset import LABELS, build
@@ -279,13 +279,13 @@ if not Path("data/training/readiness_train.jsonl").exists():
     code("""base = train_baseline()
 print(f"trained in {base['train_seconds']} s | test macro-F1 {base['test']['macro_f1']} | binary not-ready F1 {base['test']['binary_not_ready_f1']}")
 pd.DataFrame(base["test"]["per_class"]).T.loc[LABELS, ["precision", "recall", "f1-score", "support"]].round(3)"""),
-    md("## 2. Fine-tune DistilBERT\n(~10-20 min on a 2 GB laptop GPU; results are cached in `models/` so re-running the notebook is fast.)"),
+    md("## 2. Fine-tune TinyBioBERT\n(~8-10 min on a 2 GB laptop GPU; results are cached in `models/` so re-running the notebook is fast.)"),
     code("""from clinready.training.optimize import run_name, MODELS
-out = MODELS / run_name("distilbert-base-uncased", 5e-5, 256)
+out = MODELS / run_name("nlpie/tiny-biobert", 1e-4, 256)
 if (out / "results.json").exists():
     res = json.loads((out / "results.json").read_text())
 else:
-    res = train_transformer("distilbert-base-uncased", out_dir=out, lr=5e-5, epochs=3, batch_size=8, grad_accum=2, max_len=256)
+    res = train_transformer("nlpie/tiny-biobert", out_dir=out, lr=1e-4, epochs=3, batch_size=16, grad_accum=1, max_len=256)
 print(f"params {res['params_millions']}M | epochs {res['epochs_run']} | {res['train_seconds']/60:.1f} min on {res['device']}")
 print(f"test accuracy {res['test']['accuracy']} | macro-F1 {res['test']['macro_f1']} | binary not-ready F1 {res['test']['binary_not_ready_f1']}")"""),
     md("## 3. Learning curves\nTraining loss per logging step and validation loss / macro-F1 per epoch - used to check for over/under-fitting."),
@@ -311,7 +311,7 @@ plt.tight_layout(); plt.show()"""),
             ax.text(j, i, cm[i, j], ha="center", va="center", color="white" if norm[i, j] > .5 else "#191919", fontsize=8)
     ax.set_xlabel("predicted"); ax.set_ylabel("true"); ax.set_title(title); ax.grid(False)
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.4))
-plot_cm(base["test"]["confusion_matrix"], "TF-IDF + LR", ax[0]); plot_cm(res["test"]["confusion_matrix"], "DistilBERT (fine-tuned)", ax[1])
+plot_cm(base["test"]["confusion_matrix"], "TF-IDF + LR", ax[0]); plot_cm(res["test"]["confusion_matrix"], "TinyBioBERT (fine-tuned)", ax[1])
 plt.tight_layout(); plt.show()
 pd.DataFrame(res["test"]["per_class"]).T.loc[LABELS, ["precision", "recall", "f1-score", "support"]].round(3)"""),
 ]
@@ -323,26 +323,25 @@ NB["05_model_optimization"] = [
 
 Search space (each run: 3 epochs max, early stopping on validation macro-F1, batch 8 × grad-accum 2, fp16):
 
-* **Backbone** - MiniLM-L12-H384 (33M), DistilBERT (66M), Distil-BioBERT (66M, biomedical pre-training)
-* **Learning rate** - 3e-5, 5e-5
-* **Max sequence length** - 256 (a 128-token ablation is run for the local backbone)
+* **Backbone** - TinyBioBERT (14M, biomedical), MiniLM-L6 (23M), MiniLM-L12 (33M), DistilBERT (66M), DistilBioBERT (65M, biomedical)
+* **Learning rate** - 5e-5, 1e-4 for the compact models (local GPU); 3e-5, 5e-5 for the larger ones (Colab T4)
+* **Max sequence length** - 256 vs 128 tokens (TinyBioBERT); MiniLM-L6 at 128 tokens (GPU memory)
 
 Selection uses **validation** macro-F1 only; the test split is reported but never used for choosing.
 The selected model is installed at `models/readiness_classifier`, where the Neural DQ agent loads it."""),
     code(SETUP),
     md("""### Compute
-The local laptop GPU (NVIDIA MX450, 2 GB) runs only the 14M-parameter biomedical backbone at a usable speed
-(larger models spill out of GPU memory: ~16 s/step for DistilBERT). The larger backbones are therefore trained with
-the *identical code and data* on a Google Colab T4 GPU (`notebooks/colab_model_sweep.ipynb`) and their
-`results.json` files copied into `models/`. The `hardware` column records where each run was trained; latency is
-only comparable within the same hardware."""),
+The local laptop GPU (NVIDIA MX450, 2 GB) trains the compact backbones (TinyBioBERT, MiniLM-L6); 33-66M-parameter
+models spill out of its memory (~16 s/step for DistilBERT), so they were trained with identical code, data and seeds
+on a Colab T4 GPU (`notebooks/colab_model_sweep.ipynb`), whose `results.json` files (and the winner's weights) were
+copied into `models/`. The `hardware` column records where each run was trained; latency is only comparable within
+the same hardware."""),
     code("""from clinready.training.optimize import (sweep, install_best, collect_results, run_name, MODELS,
                                          DEFAULT_BACKBONES, LOCAL_BACKBONES, has_weights)
 from clinready.training.train import train_transformer
-sweep(LOCAL_BACKBONES, lrs=[5e-5, 1e-4], epochs=3, batch_size=16, grad_accum=1)   # small model: higher LRs (cached)
+sweep(LOCAL_BACKBONES[:1], lrs=[5e-5, 1e-4], epochs=3, batch_size=16, grad_accum=1)            # TinyBioBERT, 256 tokens
+sweep(LOCAL_BACKBONES[1:], lrs=[5e-5, 1e-4], max_lens=(128,), epochs=3, batch_size=16, grad_accum=1)  # MiniLM-L6, 128 tokens
 table = collect_results()                                                       # + Colab runs
-missing = [b for b in DEFAULT_BACKBONES if not table.model.eq(b).any()]
-print("backbones still to run on Colab:", missing or "none")
 table"""),
     md("## Sequence-length ablation for the best configuration"),
     code("""best = table.iloc[0]
@@ -469,7 +468,11 @@ uploaded = files.upload()          # choose clinready_colab_bundle.zip
 !mkdir -p /content/proj && unzip -q -o clinready_colab_bundle.zip -d /content/proj
 %cd /content/proj
 !pip -q install transformers scikit-learn pyyaml python-dotenv datasketch textstat"""),
-    code("""import sys, json; sys.path.insert(0, "/content/proj")
+    code("""import torch
+assert torch.cuda.is_available(), ("No GPU attached! Runtime -> Change runtime type -> T4 GPU, then re-run from the top. "
+                                   "On CPU this sweep takes many hours.")
+print("GPU:", torch.cuda.get_device_name(0))
+import sys, json; sys.path.insert(0, "/content/proj")
 from transformers import logging; logging.set_verbosity_error()
 from clinready.training.optimize import sweep, collect_results, install_best, run_name, MODELS, DEFAULT_BACKBONES
 from clinready.training.train import train_transformer
@@ -490,6 +493,65 @@ try:
 except Exception as e:
     print("Drive copy skipped:", e)
 files.download("colab_results.zip")"""),
+]
+
+
+NB["colab_evaluation"] = [
+    md("""# Colab · Held-out evaluation (gate + RAG) on a GPU
+Runs Notebook 06's experiments on a Colab GPU: the readiness gate with and without the neural agent, and the gated vs
+ungated RAG comparison, on the documents the classifier never saw. **~15-20 minutes on a T4.**
+
+1. *Runtime → Change runtime type → T4 GPU* (check the top-right shows a GPU).
+2. Run all. When asked, upload `dist/clinready_eval_bundle.zip`. The trained model is read from
+   `MyDrive/clinready_results/colab_results.zip` if the sweep notebook saved it there; otherwise you are asked to upload
+   `colab_results.zip`.
+3. *(Optional)* To include the LLM agents, add your Groq key as a Colab **Secret** named `GROQ_API_KEY`
+   (key icon in the left sidebar) before running - never paste keys into a cell.
+4. `eval_results.zip` downloads at the end - put it in the project root."""),
+    code("""import torch
+assert torch.cuda.is_available(), "No GPU attached! Runtime -> Change runtime type -> T4 GPU, then re-run."
+print("GPU:", torch.cuda.get_device_name(0))
+from google.colab import files
+print("Upload clinready_eval_bundle.zip")
+up = files.upload()
+!mkdir -p /content/proj && unzip -q -o clinready_eval_bundle.zip -d /content/proj
+%cd /content/proj
+!pip -q install chromadb langgraph pymupdf python-docx python-pptx datasketch textstat python-dotenv openai pyyaml"""),
+    code("""# trained readiness classifier: from Google Drive if available, otherwise upload colab_results.zip
+import os, zipfile, pathlib
+src = None
+try:
+    from google.colab import drive; drive.mount("/content/drive")
+    cand = pathlib.Path("/content/drive/MyDrive/clinready_results/colab_results.zip")
+    src = cand if cand.exists() else None
+except Exception as e:
+    print("Drive not mounted:", e)
+if src is None:
+    print("Upload colab_results.zip (the file from the sweep notebook)")
+    up = files.upload(); src = pathlib.Path(list(up)[0])
+zipfile.ZipFile(src).extractall("/content/proj")
+print("model files:", sorted(p.name for p in pathlib.Path("models/readiness_classifier").iterdir()))"""),
+    code("""# optional: Groq key from Colab Secrets (enables the LLM agents for one extra run)
+try:
+    from google.colab import userdata
+    os.environ["GROQ_API_KEY"] = userdata.get("GROQ_API_KEY")
+    HAVE_GROQ = bool(os.environ["GROQ_API_KEY"])
+except Exception:
+    HAVE_GROQ = False
+print("Groq LLM run:", HAVE_GROQ)"""),
+    code("""SET = "data/eval/test_docs"; EMB = "--embedding sentence_transformers"
+!python scripts/evaluate_gate.py --set {SET} --name gate_offline_with_neural {EMB}
+!python scripts/evaluate_gate.py --set {SET} --name gate_offline_no_neural --no-neural {EMB}
+!python scripts/evaluate_rag.py --set {SET} --name rag_test_docs {EMB}
+if HAVE_GROQ:
+    !python scripts/evaluate_gate.py --set {SET} --name gate_groq_llama70b --provider groq --model llama-3.3-70b-versatile {EMB}"""),
+    code("""# package the result files (summaries + per-file CSVs; no databases / vector stores)
+with zipfile.ZipFile("eval_results.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for p in pathlib.Path("data/eval/runs").rglob("*"):
+        if p.is_file() and p.suffix in (".json", ".csv"):
+            z.write(p, p.as_posix())
+print(sorted(z.namelist() for z in [zipfile.ZipFile("eval_results.zip")])[0])
+files.download("eval_results.zip")"""),
 ]
 
 

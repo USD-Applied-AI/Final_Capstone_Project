@@ -12,13 +12,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "report"))
 from build_report import build  # noqa: E402
 
-ORDER = ["intro", "data", "lit", "methods"]
+ORDER = ["intro", "data", "lit", "methods", "results", "conclusion"]
 JOBS = [
     # (folder, file stem, sections in body, sections whose citations are included)
-    ("Assignment_1", "ClinReady_A1_Introduction_Draft", ["intro"], ["intro"]),
-    ("Assignment_3", "ClinReady_A3_Data_Summary_Draft", ["data"], ["intro", "data"]),
-    ("Assignment_4", "ClinReady_A4_Literature_Review_Draft", ["lit"], ["intro", "data", "lit"]),
-    ("Assignment_5", "ClinReady_A5_Methodology_Draft", ["methods"], ["intro", "data", "lit", "methods"]),
+    ("Assignment_1", "Gaurav_Kulkarni_Assignment_1.2", ["intro"], ["intro"]),
+    ("Assignment_3", "Gaurav_Kulkarni_Assignment_3.1", ["data"], ["intro", "data"]),
+    ("Assignment_4", "Gaurav_Kulkarni_Assignment_4.1", ["lit"], ["intro", "data", "lit"]),
+    ("Assignment_5", "Gaurav_Kulkarni_Assignment_5.1", ["methods"], ORDER[:4]),
+    ("Assignment_6", "Gaurav_Kulkarni_Assignment_6.1", ["results", "conclusion"], ORDER),
     ("report", "ClinReady_Full_Report_Draft", ORDER, ORDER),
 ]
 

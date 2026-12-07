@@ -306,11 +306,12 @@ METHODS = [
           "are pre-trained transformer encoders fine-tuned end to end with the Hugging Face Transformers library and "
           "PyTorch (Wolf et al., 2020; Paszke et al., 2019): each encoder produces a contextual representation of the "
           "first token, which passes through the model’s pooling layer, dropout, and a linear layer with five outputs. "
-          "Table 4.1 lists the backbones, which were chosen to span general versus biomedical pre-training and a "
-          "range of sizes that are practical for scoring every chunk of every document."),
-    ("table", "Table 4.1", "Transformer backbones compared (all use GELU activations and 12 attention heads).",
+          "Table 4.1 lists the five backbones, which contrast biomedical with general-domain pre-training across "
+          "sizes from 14 to 66 million parameters, all small enough to score every chunk of every document."),
+    ("table", "Table 4.1", "Transformer backbones fine-tuned (all use GELU activations and 12 attention heads).",
      ["Backbone", "Layers", "Hidden", "Params", "Pre-training"],
      [["TinyBioBERT", "4", "312", "14 M", "biomedical, distilled"],
+      ["MiniLM-L6-H384", "6", "384", "23 M", "general, distilled"],
       ["MiniLM-L12-H384", "12", "384", "33 M", "general, distilled"],
       ["DistilBERT", "6", "768", "66 M", "general, distilled"],
       ["DistilBioBERT", "6", "768", "65 M", "biomedical, distilled"]],
@@ -318,16 +319,17 @@ METHODS = [
     ("p", "All transformers are trained with cross-entropy loss and the AdamW optimizer (Loshchilov & Hutter, 2019) with "
           "weight decay 0.01 (not applied to biases and layer-normalization weights), a linear learning-rate warm-up "
           "over the first 10% of steps followed by linear decay, gradient clipping at 1.0, and mixed-precision "
-          "(16-bit) arithmetic (Micikevicius et al., 2018). Inputs are truncated to 256 tokens, the effective batch "
-          "size is 16, and training runs for at most three epochs with early stopping when validation macro-F1 does "
-          "not improve; the checkpoint with the best validation macro-F1 is kept. Macro-F1 is the primary metric "
+          "(16-bit) arithmetic (Micikevicius et al., 2018). Inputs are truncated to 256 tokens (128 tokens for "
+          "MiniLM-L6 and for one ablation), the batch size is 16, and training runs for at most three epochs with early stopping "
+          "when validation macro-F1 does not improve; the checkpoint with the best validation macro-F1 is kept. Macro-F1 is the primary metric "
           "because it weights the four defect classes equally with the clean class; accuracy, per-class F1, and a "
-          "binary not-ready F1 (any defect versus clean) are also reported. TinyBioBERT was trained on a 2 GB laptop "
-          "GPU (NVIDIA MX450); the larger backbones exceed that memory and were trained with identical code and data "
-          "on a Google Colab T4 GPU, with a fixed time budget per sweep."),
-    ("p", "Model optimization explores the backbone (Table 4.1) and the learning rate (3×10⁻⁵ and 5×10⁻⁵ for the "
-          "larger backbones; 5×10⁻⁵ and 1×10⁻⁴ for TinyBioBERT, since small models typically tolerate higher rates), "
-          "with a 128-token ablation of the maximum sequence length. The final model is selected solely on "
+          "binary not-ready F1 (any defect versus clean) are also reported. TinyBioBERT and MiniLM-L6 were trained "
+          "on an NVIDIA MX450 laptop GPU with 2 GB of memory; the three larger backbones exceed that memory and were "
+          "trained with identical code, data, and seeds on an NVIDIA T4 GPU in Google Colab."),
+    ("p", "Model optimization explores the backbone (Table 4.1), the learning rate (3×10⁻⁵ and 5×10⁻⁵ for the "
+          "larger backbones; 5×10⁻⁵ and 1×10⁻⁴ for the two compact models, which typically tolerate higher rates), "
+          "and the maximum sequence length (128 versus 256 tokens for TinyBioBERT), for eleven configurations in "
+          "total. The final model is selected solely on "
           "validation macro-F1 and installed as the pipeline’s neural agent; the test split is used only for "
           "reporting. The pipeline as a whole is then evaluated on documents from the classifier’s test split only: "
           "each source document contributes a clean copy, a format-converted copy, degraded variants, and "
@@ -393,3 +395,123 @@ SECTIONS = {
     "lit": ("3 Literature Review", LIT, LIT_CITES),
     "methods": ("4 Methodology", METHODS, METHODS_CITES),
 }
+
+
+# ============================================================================================ 5 RESULTS
+RESULTS = [
+    ("p", "All eleven transformer configurations learned the task and ran the full three epochs without triggering "
+          "early stopping. Eight reached their best validation macro-F1 in the final epoch; the three MiniLM runs "
+          "peaked in the second epoch, and their best checkpoint was kept. Figure 5.1 shows the learning "
+          "curves of the selected model, DistilBERT with a learning rate of 5×10⁻⁵. Training loss fell from about 1.5 "
+          "to below 0.4 within the first epoch, and validation loss decreased monotonically (0.44, 0.41, 0.39) while "
+          "validation macro-F1 rose from 0.747 to 0.760. The training loss stays at or slightly below the validation "
+          "loss without diverging from it, so the model is not over-fitting, and the still-falling validation loss "
+          "suggests that one or two further epochs could add a little. Training took 53 seconds on the T4 GPU."),
+    ("fig", "fig_res_1_learning_curves.png", "Figure 5.1",
+     "Learning curves of the selected model (DistilBERT, learning rate 5×10⁻⁵, 256 tokens)."),
+    ("p", "Figure 5.2 ranks the eleven configurations by validation macro-F1, the selection criterion. DistilBERT "
+          "(0.760) and the five-times-smaller TinyBioBERT (0.758) were practically tied, followed by DistilBERT at the "
+          "lower learning rate and both DistilBioBERT runs (0.749–0.751). Longer inputs mattered: reducing TinyBioBERT "
+          "from 256 to 128 tokens cost seven points (0.688). The general-domain MiniLM models were the weakest and "
+          "least stable, with MiniLM-L12 dropping from 0.713 to 0.475 at the lower learning rate and MiniLM-L6 "
+          "collapsing at the higher one, so compact models trained for only three epochs are sensitive to the "
+          "learning rate."),
+    ("fig", "fig_res_4_sweep.png", "Figure 5.2",
+     "Validation macro-F1 of the eleven fine-tuning configurations (backbone, learning rate, maximum tokens)."),
+    ("table", "Table 5.1", "Chunk-level results on the held-out test split (868 chunks from 8 unseen documents).",
+     ["Approach", "Macro-F1", "Accuracy", "Not-ready F1"],
+     [["Rule-based checks", "0.646", "0.724", "0.768"],
+      ["TF-IDF + logistic regression", "0.543", "0.701", "0.627"],
+      ["TinyBioBERT (fine-tuned)", "0.748", "0.849", "0.835"],
+      ["DistilBERT (fine-tuned, selected)", "0.777", "0.859", "0.841"]],
+     [1.65, 0.5, 0.55, 0.55]),
+    ("p", "On the test split, the selected model reached a macro-F1 of 0.777 and an accuracy of 0.859, compared with "
+          "0.646 for the hand-written rules and 0.543 for the TF-IDF baseline (Table 5.1). Figure 5.3 breaks this down "
+          "by class. All approaches detect OCR noise and patient identifiers well, but only the transformers detect "
+          "fragments (F1 0.95 versus 0.63 for the rules and 0.04 for TF-IDF): once the length shortcut described in "
+          "Section 2 was removed, a bag-of-n-grams model had no signal left for this class, whereas the transformers "
+          "recognize text that begins and ends mid-word. The clearest failure is the shuffled class: the selected "
+          "model labels 103 of 109 shuffled chunks as clean (Figure 5.4), giving an F1 of only 0.09. Within a single "
+          "1,000-character chunk of protocol text, each sentence remains grammatical and on topic after shuffling, so "
+          "the defect is nearly invisible at this granularity. The model is also conservative toward the clean class, "
+          "which it recalls 98% of the time; for a gate this keeps false alarms on good text low."),
+    ("fig", "fig_res_2_per_class.png", "Figure 5.3",
+     "Test F1 per class for the rule-based checks, the TF-IDF baseline and the two best transformers."),
+    ("fig", "fig_res_3_confusion.png", "Figure 5.4",
+     "Confusion matrix of the selected model on the test split (counts)."),
+    ("p", "At document level, the readiness gate was evaluated on 31 files derived from the 7 usable test-split "
+          "documents (clean copies, format conversions, degraded variants, and an exact copy). With rule-based agents "
+          "only, the gate reached a precision of 0.79 and a recall of 0.69 for detecting not-ready documents (F1 0.73). "
+          "Adding the neural agent raised recall to 0.75 and F1 to 0.77 at slightly higher precision (0.80), because it "
+          "caught the second shuffled document that the rules missed; across all degraded files, 12 of 16 were kept "
+          "out of the vector store. Figure 5.5 shows that OCR noise, injected identifiers, lost layout, and scanned "
+          "pages were always caught, while missing sections (1 of 4) and truncation (0 of 1) were not: the text that "
+          "remains in such documents is itself clean, so chunk-level and rule-based signals cannot see what is "
+          "absent. This is the gap the LLM judge is designed to close; the LLM-enabled evaluation run did not complete "
+          "successfully (its calls fell back to heuristics) and is therefore not reported. The exact copy was always "
+          "recognized as a duplicate, but only 2 of 7 format conversions were, because converting a PDF to "
+          "PowerPoint or plain text changes line breaks and token boundaries enough to push the MinHash similarity "
+          "below the 0.95 threshold. Three of seven clean documents, all consent forms or a long protocol, were "
+          "routed to human review rather than approved; none was rejected outright."),
+    ("fig", "fig_res_5_gate_variants.png", "Figure 5.5",
+     "Share of degraded documents kept out of the vector store, by defect type, without and with the neural agent."),
+    ("p", "Finally, the gated knowledge base (1,576 chunks) was compared with an ungated one (2,088 chunks) built from "
+          "the same files, using 35 questions derived from the registry records (sponsor, enrollment, primary "
+          "endpoint, condition, and intervention). Gating improved context precision from 0.24 to 0.29, context "
+          "recall from 0.14 to 0.17, and answer correctness from 0.07 to 0.08, with equal faithfulness (0.85; Figure "
+          "5.6). The direction supports the central hypothesis, but the absolute values are low and the differences "
+          "small: answers were produced in offline mode by returning the top passages rather than by an LLM, and "
+          "registry phrasings (for example, the official sponsor name or the exact endpoint wording) often differ "
+          "from the document text, so these figures should be read as a pilot comparison rather than as definitive "
+          "evidence."),
+    ("fig", "fig_res_6_rag.png", "Figure 5.6",
+     "RAGAS-style retrieval and answer metrics for the gated and ungated knowledge bases (35 questions)."),
+    ("p", "From a user's perspective, the complete system works end to end in the Streamlit interface: a document is "
+          "uploaded, each agent's progress and decision appear live, and the readiness report, trace, quality "
+          "dashboard, cost dashboard, review queue, and RAG assistant are all functional and covered by 26 automated "
+          "tests. Processing takes about 4 seconds per document on a T4 GPU and up to a minute on the 2 GB laptop GPU, "
+          "dominated by embedding and chunk classification. The known limitations are the weak detection of missing "
+          "or truncated content without the LLM judge, the over-strict treatment of some consent forms, and the low "
+          "cross-format duplicate recall, which a lower similarity threshold or text normalization before hashing "
+          "would address."),
+]
+RESULTS_CITES = ["es_ragas"]
+
+# ============================================================================================ 6 CONCLUSION
+CONCLUSION = [
+    ("p", "This project asked whether a multi-agent pipeline can decide that a clinical trial document is fit for AI use "
+          "before it is vectorized, and whether gating on that decision yields a better shared knowledge base. "
+          "ClinReady combines classical data-quality rules, an LLM-as-a-judge, and a transformer fine-tuned with weak "
+          "supervision into a single readiness gate with deduplication, human review, a RAG assistant, and full "
+          "trace and cost visibility. The fine-tuned classifier clearly outperformed rule-based and bag-of-words "
+          "baselines (macro-F1 0.78 versus 0.65 and 0.54), the neural agent improved the gate's recall of degraded "
+          "documents from 0.69 to 0.75, and a gated knowledge base retrieved more relevant passages than an ungated "
+          "one, supporting the hypothesis in direction if not yet at scale."),
+    ("p", "The most interesting results were unexpected ones. Exploratory analysis exposed a length shortcut in the "
+          "first version of the training data; removing it reduced the TF-IDF baseline's fragment F1 from 0.47 to "
+          "0.04, showing how easily a weakly supervised model can learn an artifact instead of the defect. A 14-million-"
+          "parameter biomedical model matched a 66-million-parameter general model, which matters when every chunk of "
+          "every document must be scored. Sentence shuffling, by contrast, proved almost undetectable within a "
+          "chunk, and missing or truncated content is invisible to any chunk-level signal."),
+    ("p", "Next steps follow directly from these findings: complete the LLM-judge evaluation and compare open-source "
+          "models on accuracy, latency, and cost; add document-level coherence features (for example, section-order "
+          "and next-sentence models) for shuffled and incomplete documents; normalize text before MinHash and tune "
+          "the duplicate threshold; train on real defects collected through the review queue; and scale the evaluation "
+          "to more documents and a larger, LLM-judged question set. Productionizing ClinReady would add OCR, "
+          "connectors to the sponsor's electronic trial master file, authentication and audit logging, a managed "
+          "vector database, and periodic re-validation of documents as new versions arrive."),
+]
+CONCLUSION_CITES: list[str] = []
+
+SECTIONS["results"] = ("5 Results", RESULTS, RESULTS_CITES)
+SECTIONS["conclusion"] = ("6 Conclusion", CONCLUSION, CONCLUSION_CITES)
+
+ABSTRACT[1] = ("p", "ClinReady coordinates specialized agents through a LangGraph orchestrator. Registry and near-duplicate "
+                    "agents prevent redundant processing, an ingestion agent parses and cleans PDF, Word, PowerPoint, and "
+                    "text files, and an extraction agent uses an open-source large language model to capture business "
+                    "metadata. Readiness is assessed by classical data-quality rules, an LLM-as-a-judge, and a DistilBERT "
+                    "classifier fine-tuned with weak supervision to flag chunks affected by OCR noise, sentence shuffling, "
+                    "patient identifiers, or fragmentation. The classifier reached a test macro-F1 of 0.78, against 0.65 "
+                    "for rule-based checks, and on held-out documents the gate detected degraded files with a precision "
+                    "of 0.80 and recall of 0.75 while a gated knowledge base retrieved more relevant context than an "
+                    "ungated one.")

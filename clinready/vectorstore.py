@@ -61,6 +61,12 @@ def _embedding_function(settings: dict):
         return HashEmbedding()
     from chromadb.utils import embedding_functions
 
+    if provider == "sentence_transformers":
+        # same all-MiniLM-L6-v2 model as chroma_default, but on GPU when available (used on Colab)
+        import torch
+
+        return embedding_functions.SentenceTransformerEmbeddingFunction(
+            model_name="all-MiniLM-L6-v2", device="cuda" if torch.cuda.is_available() else "cpu")
     return embedding_functions.DefaultEmbeddingFunction()
 
 

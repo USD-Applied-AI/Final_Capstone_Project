@@ -19,7 +19,7 @@ from .train import DATA, MODELS, metrics, train_transformer
 
 # larger backbones are trained on Colab (notebooks/colab_model_sweep.ipynb); tiny-biobert also runs on a 2 GB laptop GPU
 DEFAULT_BACKBONES = ["nlpie/distil-biobert", "distilbert-base-uncased", "microsoft/MiniLM-L12-H384-uncased"]
-LOCAL_BACKBONES = ["nlpie/tiny-biobert"]
+LOCAL_BACKBONES = ["nlpie/tiny-biobert", "nreimers/MiniLM-L6-H384-uncased"]  # fit a 2 GB laptop GPU
 DEFAULT_LRS = [5e-5, 3e-5]
 BEST_DIR = MODELS / "readiness_classifier"
 
