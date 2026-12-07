@@ -1,0 +1,38 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# generated data (re-create with the scripts)
+data/clinready.db
+data/vectorstore/
+data/uploads/
+data/processed/
+data/raw/
+data/eval/
+data/processed_corpus/
+data/training/
+
+# model weights are too large for GitHub (>100 MB); results.json / config files are kept
+models/**/*.safetensors
+models/**/*.bin
+models/**/*.joblib
+models/**/*.pt
+
+# office lock files
+~$*
+
+# build artefacts
+dist/
+logs/
+
+# course materials (instructor documents - not for a public repo)
+AAI-590 Capstone Project Guidelines*.pdf
+AAI590 Capstone Project Template*.docx
+
+# weekly assignment submissions (contain third-party course PDFs) and generated report documents
+Assignment_*/
+report/*.docx
+report/*.pdf
+ClinReady_Introduction_Draft.docx

@@ -1,0 +1,54 @@
+{
+  "adapters": {
+    "adapters": {},
+    "config_map": {},
+    "fusion_config_map": {},
+    "fusions": {}
+  },
+  "add_cross_attention": false,
+  "architectures": [
+    "BertForSequenceClassification"
+  ],
+  "attention_probs_dropout_prob": 0.1,
+  "bos_token_id": null,
+  "cell": {},
+  "classifier_dropout": null,
+  "dtype": "float32",
+  "emb_size": 312,
+  "eos_token_id": null,
+  "hidden_act": "gelu",
+  "hidden_dropout_prob": 0.1,
+  "hidden_size": 312,
+  "id2label": {
+    "0": "clean",
+    "1": "ocr_noise",
+    "2": "shuffled",
+    "3": "phi",
+    "4": "fragment"
+  },
+  "initializer_range": 0.02,
+  "intermediate_size": 1200,
+  "is_decoder": false,
+  "label2id": {
+    "clean": 0,
+    "fragment": 4,
+    "ocr_noise": 1,
+    "phi": 3,
+    "shuffled": 2
+  },
+  "layer_norm_eps": 1e-12,
+  "max_position_embeddings": 512,
+  "model_type": "bert",
+  "num_attention_heads": 12,
+  "num_hidden_layers": 4,
+  "pad_token_id": 0,
+  "position_embedding_type": "absolute",
+  "pre_trained": "",
+  "problem_type": "single_label_classification",
+  "structure": [],
+  "tie_word_embeddings": true,
+  "transformers_version": "5.26.0",
+  "type_vocab_size": 2,
+  "use_cache": true,
+  "vocab_size": 28996
+}

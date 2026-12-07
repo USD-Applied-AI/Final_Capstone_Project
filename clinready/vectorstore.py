@@ -1,0 +1,107 @@
+"""Shared vector store (ChromaDB) used by every downstream team."""
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from pathlib import Path
+
+from . import config as cfg
+
+
+class HashEmbedding:
+    """Dependency-free hashing embedder (bag of word uni/bi-grams). For tests and fully offline demos."""
+
+    def __init__(self, dim: int = 384):
+        self.dim = dim
+
+    @staticmethod
+    def name() -> str:
+        return "clinready-hash"
+
+    def is_legacy(self) -> bool:  # chroma compatibility
+        return False
+
+    def get_config(self) -> dict:
+        return {"dim": self.dim}
+
+    @staticmethod
+    def build_from_config(config: dict) -> "HashEmbedding":
+        return HashEmbedding(config.get("dim", 384))
+
+    def default_space(self) -> str:
+        return "cosine"
+
+    def supported_spaces(self) -> list[str]:
+        return ["cosine", "l2", "ip"]
+
+    def _embed(self, text: str) -> list[float]:
+        vec = [0.0] * self.dim
+        words = re.findall(r"[a-z0-9]+", text.lower())
+        grams = words + [f"{a}_{b}" for a, b in zip(words, words[1:])]
+        for g in grams:
+            h = int(hashlib.md5(g.encode()).hexdigest(), 16)
+            vec[h % self.dim] += 1.0 if (h >> 8) & 1 else -1.0
+        norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+        return [v / norm for v in vec]
+
+    def __call__(self, input):  # noqa: A002 - chroma's signature
+        return [self._embed(t) for t in input]
+
+    def embed_query(self, input):  # noqa: A002
+        return self.__call__(input)
+
+    def embed_documents(self, input):  # noqa: A002
+        return self.__call__(input)
+
+
+def _embedding_function(settings: dict):
+    provider = cfg.get(settings, "embedding.provider", "chroma_default")
+    if provider == "hash":
+        return HashEmbedding()
+    from chromadb.utils import embedding_functions
+
+    return embedding_functions.DefaultEmbeddingFunction()
+
+
+class VectorStore:
+    def __init__(self, settings: dict, path: str | Path | None = None, collection: str | None = None):
+        import chromadb
+
+        self.settings = settings
+        self.path = Path(path) if path else cfg.resolve_path(cfg.get(settings, "vectorstore.path", "data/vectorstore"))
+        self.path.mkdir(parents=True, exist_ok=True)
+        self.client = chromadb.PersistentClient(path=str(self.path))
+        name = collection or cfg.get(settings, "vectorstore.collection", "clinready_docs")
+        self.ef = _embedding_function(settings)
+        self.collection = self.client.get_or_create_collection(
+            name=name, embedding_function=self.ef, metadata={"hnsw:space": "cosine"})
+
+    def add_chunks(self, ids: list[str], texts: list[str], metadatas: list[dict], batch: int = 64) -> None:
+        for i in range(0, len(ids), batch):
+            self.collection.upsert(ids=ids[i:i + batch], documents=texts[i:i + batch],
+                                   metadatas=metadatas[i:i + batch])
+
+    def delete_document(self, doc_id: str) -> None:
+        self.collection.delete(where={"doc_id": doc_id})
+
+    def count(self) -> int:
+        return self.collection.count()
+
+    def search(self, query: str, k: int = 6, where: dict | None = None) -> list[dict]:
+        res = self.collection.query(query_texts=[query], n_results=k, where=where or None)
+        out = []
+        for i in range(len(res["ids"][0])):
+            out.append({
+                "id": res["ids"][0][i],
+                "text": res["documents"][0][i],
+                "metadata": res["metadatas"][0][i],
+                "distance": res["distances"][0][i] if res.get("distances") else None,
+            })
+        return out
+
+    def get_document_chunks(self, doc_id: str, limit: int = 500) -> list[dict]:
+        res = self.collection.get(where={"doc_id": doc_id}, limit=limit)
+        rows = [{"id": i, "text": t, "metadata": m}
+                for i, t, m in zip(res["ids"], res["documents"], res["metadatas"])]
+        return sorted(rows, key=lambda r: r["metadata"].get("chunk_index", 0))

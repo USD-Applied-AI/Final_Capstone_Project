@@ -1,0 +1,120 @@
+# ClinReady runtime configuration.
+# Editable from the UI (Configuration tab) or by hand. API keys are NEVER stored here -
+# put them in a .env file (see .env.example).
+
+llm:
+  # groq | ollama | openai_compatible | offline
+  # "offline" uses deterministic heuristics instead of an LLM (no key needed; good for tests/demo).
+  provider: offline
+  providers:
+    groq:
+      base_url: https://api.groq.com/openai/v1
+      api_key_env: GROQ_API_KEY
+    ollama:
+      base_url: http://localhost:11434/v1
+      api_key_env: ""
+    openai_compatible:
+      base_url: https://api.openai.com/v1
+      api_key_env: OPENAI_API_KEY
+  temperature: 0.0
+  timeout_seconds: 90
+  max_retries: 2
+
+# Model used by each LLM-powered agent. Compare models by changing these and re-running.
+agents:
+  extraction:
+    model: llama-3.3-70b-versatile
+    max_tokens: 1500
+    enabled: true
+  context_dq:
+    model: llama-3.3-70b-versatile
+    max_tokens: 1500
+    enabled: true
+  remediation_advisor:
+    model: llama-3.1-8b-instant
+    max_tokens: 600
+    enabled: true
+  rag_chat:
+    model: llama-3.3-70b-versatile
+    max_tokens: 1200
+    enabled: true
+
+# USD per 1M tokens [input, output]. Approximate public list prices - verify against
+# your provider's pricing page and edit in the UI. Unknown models fall back to "default".
+pricing:
+  default: [0.50, 0.80]
+  offline-heuristic: [0.0, 0.0]
+  llama-3.3-70b-versatile: [0.59, 0.79]
+  llama-3.1-8b-instant: [0.05, 0.08]
+  meta-llama/llama-4-scout-17b-16e-instruct: [0.11, 0.34]
+  meta-llama/llama-4-maverick-17b-128e-instruct: [0.20, 0.60]
+  qwen/qwen3-32b: [0.29, 0.59]
+  openai/gpt-oss-120b: [0.15, 0.75]
+  openai/gpt-oss-20b: [0.10, 0.50]
+  embedding-local: [0.0, 0.0]
+
+embedding:
+  # chroma_default = all-MiniLM-L6-v2 (ONNX, runs locally, downloaded on first use)
+  # hash = dependency-free hashing embedder (tests / fully offline demo; weak retrieval)
+  provider: chroma_default
+
+ingestion:
+  max_pages: 600
+  min_chars_per_page: 200       # pages below this are counted as "empty / low-text"
+  table_scan_pages: 5           # table detection costs ~0.5 s/page, so only the first N pages are scanned
+  chunk_size: 1200              # characters
+  chunk_overlap: 150
+
+registry:
+  num_perm: 128                 # MinHash permutations
+  duplicate_threshold: 0.95     # Jaccard >= this -> duplicate, reuse existing vectors
+  version_threshold: 0.75       # between this and duplicate_threshold -> likely new version
+
+classic_dq:
+  weights:
+    completeness: 0.15
+    validity: 0.10
+    accuracy: 0.16
+    consistency: 0.08
+    uniqueness: 0.08
+    timeliness: 0.06
+    readability: 0.08
+    structure: 0.15
+    privacy: 0.14
+  max_document_age_years: 15
+
+context_dq:
+  sample_chunks: 6              # chunks shown to the LLM judge for self-containedness
+  excerpt_chars: 6000           # characters of document shown to the judge
+  weights:
+    semantic_coherence: 0.20
+    section_coverage: 0.25
+    metadata_faithfulness: 0.20
+    chunk_self_containedness: 0.15
+    terminology_consistency: 0.10
+    clarity: 0.10
+
+neural_dq:
+  enabled: true
+  model_path: models/readiness_classifier   # best fine-tuned model (written by notebook 05)
+  max_chunks: 48                            # chunks sampled per document
+  device: auto                              # auto | cuda | cpu
+
+scoring:
+  classic_weight: 0.35
+  context_weight: 0.35
+  neural_weight: 0.30           # ignored (renormalised) when no trained model is available
+  neural_max_defect_share: 0.5  # if the classifier flags more chunks than this, never auto-approve
+  approve_threshold: 75
+  remediate_threshold: 55       # >= this and < approve -> human review / remediation
+  min_text_chars: 2000          # hard reject below this
+  block_on_high_risk_phi: true  # high-risk PHI forces "remediate" regardless of score
+  min_text_integrity: 50        # garbled text (OCR) below this can never be auto-approved
+
+vectorstore:
+  path: data/vectorstore
+  collection: clinready_docs
+
+rag:
+  top_k: 6
+  min_readiness: 0

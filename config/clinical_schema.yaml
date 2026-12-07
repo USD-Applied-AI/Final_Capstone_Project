@@ -1,0 +1,87 @@
+# Business metadata schema and expected document structure for clinical trial documents.
+# Expected sections are based on ICH E6(R3) (protocol), ICH E9 / SAP guidance, 21 CFR 50.25
+# (informed consent elements) and ICH E3 (clinical study report). Each section lists
+# keyword aliases that are matched against detected headings and text.
+
+metadata_fields:
+  - {name: doc_type, required: true, description: "protocol | sap | icf | csr | ib | other"}
+  - {name: title, required: true, description: "Official study title"}
+  - {name: nct_id, required: true, description: "ClinicalTrials.gov identifier, e.g. NCT01234567"}
+  - {name: sponsor, required: true, description: "Sponsor organisation"}
+  - {name: phase, required: true, description: "EARLY_PHASE1 | PHASE1 | PHASE1/PHASE2 | PHASE2 | PHASE2/PHASE3 | PHASE3 | PHASE4 | NA"}
+  - {name: conditions, required: true, description: "Disease(s) / condition(s) studied (list)"}
+  - {name: interventions, required: true, description: "Drug / device / procedure under study (list)"}
+  - {name: primary_endpoints, required: true, description: "Primary outcome measure(s) (list)"}
+  - {name: secondary_endpoints, required: false, description: "Secondary outcome measure(s) (list)"}
+  - {name: study_design, required: false, description: "e.g. randomized, double-blind, placebo-controlled"}
+  - {name: target_enrollment, required: false, description: "Planned number of participants (integer)"}
+  - {name: protocol_version, required: false, description: "Document / amendment version"}
+  - {name: document_date, required: false, description: "Document date, ISO yyyy-mm-dd"}
+  - {name: population, required: false, description: "Key inclusion population, short"}
+
+valid_phases: [EARLY_PHASE1, PHASE1, PHASE1/PHASE2, PHASE2, PHASE2/PHASE3, PHASE3, PHASE4, NA]
+valid_doc_types: [protocol, sap, icf, csr, ib, other]
+
+expected_sections:
+  protocol:
+    - {name: Synopsis / Summary, aliases: [synopsis, protocol summary, summary]}
+    - {name: Background & Rationale, aliases: [background, rationale, introduction]}
+    - {name: Objectives & Endpoints, aliases: [objective, endpoint, outcome measure]}
+    - {name: Study Design, aliases: [study design, trial design, design]}
+    - {name: Study Population / Eligibility, aliases: [inclusion criteria, exclusion criteria, eligibility, study population]}
+    - {name: Study Intervention / Treatment, aliases: [study intervention, study treatment, investigational product, study drug, dosing, administration]}
+    - {name: Study Procedures & Assessments, aliases: [schedule of activities, schedule of assessments, study procedures, assessments, visit]}
+    - {name: Safety / Adverse Events, aliases: [adverse event, safety, serious adverse]}
+    - {name: Statistical Considerations, aliases: [statistical, sample size, analysis population]}
+    - {name: Ethics & Informed Consent, aliases: [informed consent, ethic, institutional review board, irb, ethics committee]}
+    - {name: Data Handling & Record Keeping, aliases: [data management, record keeping, data handling, source document]}
+    - {name: References, aliases: [references, bibliography]}
+  sap:
+    - {name: Introduction / Study Overview, aliases: [introduction, study overview, study design]}
+    - {name: Objectives & Endpoints, aliases: [objective, endpoint]}
+    - {name: Sample Size, aliases: [sample size, power]}
+    - {name: Analysis Populations, aliases: [analysis population, analysis set, intent-to-treat, intention-to-treat, per protocol, safety population]}
+    - {name: Statistical Methods, aliases: [statistical method, statistical analysis, general consideration, hypothesis]}
+    - {name: Handling of Missing Data, aliases: [missing data, imputation]}
+    - {name: Interim Analysis, aliases: [interim analys, data monitoring committee, dsmb]}
+    - {name: Efficacy Analyses, aliases: [efficacy analys, primary analys, secondary analys]}
+    - {name: Safety Analyses, aliases: [safety analys, adverse event]}
+    - {name: Multiplicity, aliases: [multiplicity, multiple comparison, type i error]}
+  icf:
+    - {name: Purpose of the Study, aliases: [purpose, why is this study, what is this study]}
+    - {name: Procedures, aliases: [procedure, what will happen, study visits]}
+    - {name: Risks & Discomforts, aliases: [risk, discomfort, side effect]}
+    - {name: Benefits, aliases: [benefit]}
+    - {name: Alternatives, aliases: [alternative]}
+    - {name: Confidentiality, aliases: [confidential, privacy, protected health information]}
+    - {name: Compensation & Costs, aliases: [compensation, cost, payment]}
+    - {name: Voluntary Participation / Withdrawal, aliases: [voluntary, withdraw, right to refuse]}
+    - {name: Contacts, aliases: [contact, questions, whom to call]}
+    - {name: Signature, aliases: [signature, consent of subject, signed]}
+  csr:
+    - {name: Synopsis, aliases: [synopsis]}
+    - {name: Ethics, aliases: [ethic, independent ethics committee, informed consent]}
+    - {name: Investigators & Study Administration, aliases: [investigator, administrative structure]}
+    - {name: Introduction, aliases: [introduction]}
+    - {name: Study Objectives, aliases: [objective]}
+    - {name: Investigational Plan, aliases: [investigational plan, study design]}
+    - {name: Study Patients, aliases: [study patient, disposition of patients, protocol deviation]}
+    - {name: Efficacy Evaluation, aliases: [efficacy evaluation, efficacy results]}
+    - {name: Safety Evaluation, aliases: [safety evaluation, adverse event]}
+    - {name: Discussion & Conclusions, aliases: [discussion, conclusion]}
+  ib:
+    - {name: Summary, aliases: [summary]}
+    - {name: Introduction, aliases: [introduction]}
+    - {name: Physical, Chemical & Pharmaceutical Properties, aliases: [physical, chemical, formulation]}
+    - {name: Nonclinical Studies, aliases: [nonclinical, non-clinical, preclinical, toxicology]}
+    - {name: Effects in Humans, aliases: [effects in humans, clinical experience, pharmacokinetic]}
+    - {name: Summary of Data & Guidance, aliases: [guidance for the investigator, summary of data]}
+  other: []
+
+# Keywords used by the offline (non-LLM) heuristics to infer document type.
+doc_type_signals:
+  sap: [statistical analysis plan, analysis set, multiplicity, imputation, sensitivity analysis]
+  icf: [informed consent form, you are being asked, your participation, you may withdraw, signature of participant, "you will"]
+  csr: [clinical study report, disposition of patients, ich e3, efficacy results, synopsis of the clinical study report]
+  ib: [investigator's brochure, investigator brochure, nonclinical, toxicology]
+  protocol: [clinical study protocol, protocol amendment, schedule of activities, inclusion criteria, exclusion criteria, study intervention]

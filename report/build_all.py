@@ -1,0 +1,42 @@
+"""Build every assignment deliverable that does not depend on pending results.
+
+    python report/build_all.py          (requires Microsoft Word for the PDF export via docx2pdf)
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "report"))
+from build_report import build  # noqa: E402
+
+ORDER = ["intro", "data", "lit", "methods"]
+JOBS = [
+    # (folder, file stem, sections in body, sections whose citations are included)
+    ("Assignment_1", "ClinReady_A1_Introduction_Draft", ["intro"], ["intro"]),
+    ("Assignment_3", "ClinReady_A3_Data_Summary_Draft", ["data"], ["intro", "data"]),
+    ("Assignment_4", "ClinReady_A4_Literature_Review_Draft", ["lit"], ["intro", "data", "lit"]),
+    ("Assignment_5", "ClinReady_A5_Methodology_Draft", ["methods"], ["intro", "data", "lit", "methods"]),
+    ("report", "ClinReady_Full_Report_Draft", ORDER, ORDER),
+]
+
+
+def to_pdf(docx_path: Path) -> None:
+    """Convert with Microsoft Word (docx2pdf). Uses the system Python where docx2pdf/pywin32 are installed."""
+    code = f"from docx2pdf import convert; convert(r'{docx_path}', r'{docx_path.with_suffix('.pdf')}')"
+    subprocess.run(["python", "-c", code], check=True, capture_output=True)
+
+
+def main() -> int:
+    for folder, stem, sections, cites in JOBS:
+        out = ROOT / folder / f"{stem}.docx"
+        build(sections, out, abstract=(folder == "report"), cite_from=cites)
+        to_pdf(out)
+        print("built", out.relative_to(ROOT), "+ pdf")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,86 @@
+CL!NICA1 STUDY PROTOCOL
+
+A Phase 2, Ran|om!¤ed, Double-Blind, Placebo-Controlled Study to {valuate the Efficacy and Safetyof ZX-101 in Adults with Moderate fo Sever{ Plaque Psoriasis
+
+Protocol Number: EXT-ZX101-201
+ClinicalTrials.gov Identifier: NCf099{0|^^
+Sponsor: Example Therapeutics !nc. (synthetic dcmons¦rafion sponsor)
+Protocol Version: 3.0
+Date: 15 March 2§24~
+1 PROTOCOL~ 5UrnMA¦¤
+
+1.1 Synopsis
+This isa Phase 2§ multicenter,randomized, double-blind, placebo-controlled, parallel-group~study iri @dulfs with moderate to severeplaque ~sori@s!s. Approximately 240~ p@rt!{iparits will be randomized~ iri @ 1:1:1 r@tioto receive ZX-101 ~00 mg, ZX¦1|1 200 mg, or placebo administered orallyonce daily for 16°weeks. The ¤rimar§ endpoint is thepro^ort!0n ofparticipants @ch!ev!ng @tleast @ 75^ improvement~ from baseline in fhe P50{iasis Area and Severity Index (PAS! 7~) at Week ^6.~
+2 INTRODUCTION
+
+2.1 Background^§1aquc psoriasis i5 @ chronic, immune-mediated !nflamm@t0~y skindisease affecting| approximately 2^to ~% of the adult population. Despite| theavailabilityofbiologictherapies, many ¤atierits pre~cr an oral treatment option with @ favourable safety profile. ZX-101 !s an irivesfi¤atiorial, orally administered, selective tyrosine kin@5e 2 inhibitor that modulates interleukin-23 arid typc I interferon signalling.
+
+2.2 Study {ati0n@1c
+Non{l!nical sfud!es demonstrated dose-dependent inhibition ofinterleukin-23 signal1!n~ by Z{-101. !n @ ¦hase ^ st{dy iri he@1thy volunteers, sin|1e and mult!p1e doses of ZX-101° upto 400 mg were~ we1ltolerated. This Ph@se 2study wi1lestab1is{ the efficacy and safety 0f two dose| lcvcls t0 support dose selection f0r Phasc 3.
+
+3 OBJECTIVES AND ENDPOINTS§§}.| Primary Ob}ect!vc and Endpoint
+The primary| objective is toevaluate the efficacy of ZX-101 compared| w!th pl@¤ebo. Thc {rim@ry endpoint is fhe proport!0ri ofparticipants~ achieving ^ASI 75 at Week 16.
+
+3.2 Secondary Objectives and Eri§po!rits
+Secon¤ary endpoints| include the proportion of part!¤ip@rits @cbicving a 5tat!c Physician Global As5essmcnf (sPGA) scoreof 0 o~ 1 @t Wee} 16^ the proportion achieving PASI| 90 at Week 16, tbechange from baseline in fhe Derrnato10gy Lifc Quality Index (DLQI)af Weck 16,arid the incidence of treatment-emergentadverse events through Week 2¤.¤
+4 STUDY DESIGN
+
+4.1 Overall Design
+This isa randomized, double-blind, p1a¦e~o~contro¦led, parallel-group sfudy conducted at approximately~ }0 5ites in riorth Arneric@ and Europe. The° study consistsof @ screening ¤e^iod of up to ¦ weeks,a 16-week double-blind° treatment period, @nda 4-week safety follow^u} pe}iod~ Randomization w!ll }e stratified by body weight (less than 90 kg versus 90 kg ormore)and prior b!0logic exposure.
+
+4.2 Jusf!f!~ation for Dose
+The 100 mg and 200 m{ once-daily doses were selected ba5edon Phase { |harm@cokincfi~ and ~ha¤m@co~ynamic data sh~winggreater than 80% target| inhibition at frou}h forbothdoses.
+
+5 STUDY POPULATION
+
+5.1 Inclusion Criteria
+Participants a~e eligible to be includedin thestudy only if @ll of the following criteria apply: age 18 to 75 ye@rs inclusive at screening; diagnosis of chronic pla|^e psoriasis~ fo^ at least 6 months; PASI sc0re of 12 or gre@tcr, sPGA score o{ 3 or greater, andbodysurface @rea involvement of 10% or greater at screening° @nd baseline; ca§did@te fo| systemictherapy 0rphototherapy.
+
+5.2 c|clus!on Cr!ter!a
+|a|fic!panfs are excluded fr0m tbestudy if any of the following crit|ria apply: n0n-pl@quc §orms of psoriasis; history of se|i0us or recur¦erit infection;~ active or la§ent tuberculosis;use of a biologic therapy within 12 weeks }ef0re baseline; pregnancy or breastfeeding; e5timafe¤ glome^¤lar filtrationr@te below 45 m1/m!ri/1.73m2.
+¤6 STUDY INTERVENTION
+
+6.1 Study Intervention Administered
+ZX-101 will bc supplied as 50 rngfilm-coatedtablets. Participants will take four t@blcts orally 0ncedaily in the rnorriing with water§ Matching pl@ce§o tablets }ill be pro¤idcd to| maintain the bl!n|. Dose modifications arenot° permitted.
+
+6.2 Treatment C0mpl!@ncc
+Com^1!ance ¦ill be assessed by tablet cou}ts af each~ visit. Pa|f!cipant5 wh0 takeles5 than 80% of thc prescribeddoses between| two vi5ifs will receive a¦¦iti0nal counselling.
+
+7 STUDY ASSESSMENTS AND PROCEDURES
+
+7.1 Schedule of Activities
+Study visits {ill occur at screening,~ baseline (Day 1), and Weeks 2, 4, 8, 12, 1}, and 20. PASI|sPGA,| arid bod¦ 5urfa}e a^ea §ill be assessed at evcry vi5it ¤rom baseline. Tbe DLQI° willbe c0mp1cted at b@5elinc, Wee{ 8, arid Week 16. Safety laboratory tests° will| |e collected @t screening, baseline, and Week5 }, 8, 16,and 20.
+
+7.2 Effi|@cy A~sessment5¤The PASI combines the cxfent 0f body surface~ !nv0lvemenf in four @n@fomical regions with the scvcrity of desquamation, erythern@§ and plaque indu|at|on. Assessments°wi1l bc performedb~frained~ blinded in§e5tiga{ors.
+¤8 SAFETY AN} A§VE|SE EVENTS
+
+8.1 Defiri!t!on of Adverse Events
+An adverse event isany unto¤ard medical o{curre}ce in a clinical study parti^|panf, temporally associatedwith the use of study intervention, whether or not considered related fo thestudy intervcntion~
+
+§§| Reporting 0f Serious Adverse E}enfs§All serious advcr5e events must ¦e reported| fo fhe s^onsorwithin~ 24 hours o~ the investigator becomingaware of tbe e}ent. Adverseevents o{ spe{!al interest include seriousirifecf!ons, herpes zoster, an^ malignancies.
+
+9 ST@fI5TICAL ¤ONSI¤ERAT!ON5¤
+9{1 S@m{le Size Determination
+Asample size of 80 ¤artici¤¤nts pcr grou^ providesmo¦e fhan 90% power to ¤etcct a| difference of 35 percentage points !n {ASI 7~ response }et~een each| ZX-101 dose and placebo, ass§ming @ placebo response rateof 10%, at~ @ two-sidedsignificance level of 0.025~for each ¦om¦arison.
+{}§2 Analysis Populati¤ri5
+fhe full analysis sef includes all randomized |arf!cip@ntswho receive at least one doscof st{dy irite¤}erition. The safety analysisset inclu^e5 a1lparticipants who receive @t le@st one~ dose.
+
+9.3 5tatis~ical Analyses
+The primaryendpoint will be~ analysed §sing a Cochran-Mantel-Haenszel test stratified by randomization fa§t0rs. Participants with| missing Week 16 data willbe considered non-responders. Multiplicity will }e controlled using @ fixed-sequence testin{ procedure.
+
+10 ETHICS AND IriFORrnED CONSENT
+
+10.1| Regulatory and Et¦ical Considerations
+This study will bc conducted !n accordancewith the Declarationof {els!nki, ICb Good Clinical Practice guidelines, and applicablercgul@tor¤ requirements. The protocol andinformed con{ent form must beapp^0ved by @n Institutional Review Boardor Independent| cfhics Committee before tbe study ^egin5§
+
+10.2 Informed ^onscnt Process
+The investigator w!llexplain tbe n@fure of fhe study to e@ch participant @nd obtain written informed consent before any study-specific procedure !s pcr{ormcd.
+
+1| DAT@ HAN§LIriG AND |ECORD KcEP!NG¤
+¦1.1 Data rn@riagcment
+Dafa will be recorded iri ari electronic case report form{ Sourcedocuments wi1l be rcta!ned at the site for at leasf 15 years after study completion. Thc sp0n5or willperform risk-based monitoring.
+
+12 REFERENCES
+
+1. Example Author A,° Example Author B§ Epidemiology| of psoriasis. Synthetic Journal of Dermatology. 2020;1:1-10.
+2. Example @utbor C. Tyrosinekinase ~ inhibition in immune-mediated disease. Synthetic Reviews. §02|;2:^1-20.§

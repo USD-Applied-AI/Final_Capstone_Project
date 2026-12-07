@@ -1,0 +1,123 @@
+{
+  "docs_downloaded": 46,
+  "trials": 31,
+  "docs_kept": 42,
+  "docs_unusable": 4,
+  "doc_types": {
+    "protocol": 22,
+    "icf": 14,
+    "sap": 6
+  },
+  "pages": {
+    "median": 17.0,
+    "min": 4,
+    "max": 239,
+    "total": 1627
+  },
+  "words": {
+    "median": 5596.5,
+    "max": 68619,
+    "total": 495892
+  },
+  "headings_per_1k_median": 7.5,
+  "reading_ease": {
+    "median": 32.5,
+    "by_type": {
+      "icf": 44.6,
+      "protocol": 31.3,
+      "sap": 32.1
+    }
+  },
+  "garbled_ratio": {
+    "median": 0.0118,
+    "max": 0.1277
+  },
+  "docs_with_contacts": 27,
+  "docs_with_high_phi": 0,
+  "cleaning": {
+    "median_boilerplate_lines": 33.0,
+    "max_boilerplate_lines": 562,
+    "total_boilerplate_lines": 3465,
+    "total_page_numbers": 506,
+    "total_hyphen_fixes": 183,
+    "median_pct_removed": 15.934999999999999
+  },
+  "gt_completeness": {
+    "sponsor": 1.0,
+    "phase": 0.957,
+    "conditions": 1.0,
+    "interventions": 1.0,
+    "primary_endpoints": 1.0,
+    "target_enrollment": 1.0,
+    "document_date": 1.0
+  },
+  "corr_top": [
+    [
+      "pages",
+      "words",
+      0.96
+    ],
+    [
+      "headings per 1k words",
+      "function-word ratio",
+      -0.57
+    ],
+    [
+      "pages",
+      "repeated paragraphs",
+      0.56
+    ],
+    [
+      "words",
+      "repeated paragraphs",
+      0.55
+    ],
+    [
+      "reading ease",
+      "function-word ratio",
+      0.49
+    ],
+    [
+      "words",
+      "contact details",
+      0.41
+    ]
+  ],
+  "training": {
+    "examples": {
+      "train": {
+        "clean": 1156,
+        "shuffled": 309,
+        "fragment": 294,
+        "phi": 271,
+        "ocr_noise": 282
+      },
+      "val": {
+        "clean": 297,
+        "ocr_noise": 76,
+        "shuffled": 74,
+        "phi": 74,
+        "fragment": 73
+      },
+      "test": {
+        "clean": 434,
+        "ocr_noise": 110,
+        "shuffled": 109,
+        "phi": 108,
+        "fragment": 107
+      }
+    },
+    "documents": {
+      "train": 32,
+      "val": 6,
+      "test": 8
+    },
+    "mean_chars_by_class": {
+      "clean": 897.0,
+      "fragment": 891.0,
+      "ocr_noise": 891.0,
+      "phi": 893.0,
+      "shuffled": 903.0
+    }
+  }
+}
