@@ -28,6 +28,7 @@ ACTION_LIBRARY = {
 
 
 def scoring_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Combine classic, context and neural scores, apply hard rules, decide and advise remediation."""
     s = ctx.settings
     classic, context = state["classic_dq"], state["context_dq"]
     wc = cfg.get(s, "scoring.classic_weight", 0.5)

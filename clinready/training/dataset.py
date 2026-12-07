@@ -121,6 +121,7 @@ def document_chunks(path: Path, size: int = 1000, min_len: int = 300) -> list[st
 
 def build(src: Path, out: Path, max_chunks_per_doc: int = 80, seed: int = 13,
           split=(0.7, 0.15, 0.15)) -> dict:
+    """Build the train/val/test JSONL files (document-level split) and a dataset summary."""
     rnd = random.Random(seed)
     docs = sorted(p for p in src.iterdir() if p.suffix.lower() in (".pdf", ".docx", ".txt", ".pptx"))
     rnd.shuffle(docs)
@@ -163,11 +164,13 @@ def build(src: Path, out: Path, max_chunks_per_doc: int = 80, seed: int = 13,
 
 
 def load_split(path: Path) -> list[dict]:
+    """Load one JSONL split as a list of records."""
     with open(path, encoding="utf-8") as fh:
         return [json.loads(l) for l in fh]
 
 
 def main() -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="data/raw/ctgov")
     ap.add_argument("--out", default="data/training")

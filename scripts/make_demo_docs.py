@@ -159,6 +159,7 @@ Signature of Participant ______________   Date ________
 
 
 def main() -> int:
+    """Write the synthetic demo documents to data/samples/."""
     out = ROOT / "data" / "samples"
     out.mkdir(parents=True, exist_ok=True)
     write_pdf(PROTOCOL, out / "01_ZX101_protocol_v3.pdf")

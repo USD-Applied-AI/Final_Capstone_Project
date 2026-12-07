@@ -17,6 +17,7 @@ from .vectorization import make_chunks
 
 
 def neural_dq_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Classify sampled chunks with the fine-tuned model; score = mean P(clean) x 100."""
     s = ctx.settings
     if not cfg.get(s, "neural_dq.enabled", True):
         return AgentResult({"neural_dq": None}, "Neural classifier disabled in configuration.", status="skipped")

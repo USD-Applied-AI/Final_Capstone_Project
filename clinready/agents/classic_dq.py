@@ -10,6 +10,7 @@ from .base import AgentResult, Ctx
 
 
 def clamp(x: float, lo: float = 0.0, hi: float = 100.0) -> float:
+    """Clamp a value to the range [lo, hi]."""
     return max(lo, min(hi, x))
 
 
@@ -227,6 +228,7 @@ def _privacy(state):
 
 
 def classic_dq_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Score the nine classic data-quality dimensions and combine them with the configured weights."""
     schema = ctx.schema
     weights = cfg.get(ctx.settings, "classic_dq.weights", {})
     max_age = cfg.get(ctx.settings, "classic_dq.max_document_age_years", 15)

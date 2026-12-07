@@ -14,17 +14,20 @@ TOC_LINE = re.compile(r"(\.{4,}|\s{3,})\s*\d{1,4}\s*$")
 
 @dataclass
 class Page:
+    """One page (or synthetic page for DOCX/TXT) of extracted text."""
     number: int
     text: str
     image_count: int = 0
 
     @property
     def chars(self) -> int:
+        """Number of non-whitespace-trimmed characters on the page."""
         return len(self.text.strip())
 
 
 @dataclass
 class Heading:
+    """A detected section heading and whether it came from the table of contents."""
     text: str
     page: int
     level: int = 1
@@ -33,6 +36,7 @@ class Heading:
 
 @dataclass
 class ParsedDocument:
+    """Common parser output for every format: pages, headings, tables, warnings and cleaning report."""
     file_type: str
     pages: list[Page] = field(default_factory=list)
     headings: list[Heading] = field(default_factory=list)
@@ -43,14 +47,17 @@ class ParsedDocument:
 
     @property
     def full_text(self) -> str:
+        """All pages joined with blank lines."""
         return "\n\n".join(p.text for p in self.pages)
 
     @property
     def n_pages(self) -> int:
+        """Number of pages parsed."""
         return len(self.pages)
 
 
 def detect_type(filename: str) -> str | None:
+    """Map a filename to a supported format key, or None if unsupported."""
     return SUPPORTED.get(Path(filename).suffix.lower())
 
 

@@ -55,10 +55,12 @@ TASKS = [
 
 
 def style():
+    """Set the plot style used on every page."""
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.edgecolor": "#c2c2c2"})
 
 
 def gantt(pdf):
+    """Page 1: Gantt timeline with review steps and milestones."""
     fig, ax = plt.subplots(figsize=(11, 8.5))
     fig.subplots_adjust(left=0.33, right=0.97, top=0.88, bottom=0.08)
     n = len(TASKS)
@@ -145,6 +147,7 @@ def board(pdf):
 
 
 def table(pdf):
+    """Page 3: task table with owner, dates, reviewer and milestones."""
     fig = plt.figure(figsize=(11, 8.5))
     ax = fig.add_axes([0.03, 0.04, 0.94, 0.84]); ax.axis("off")
     fig.suptitle("ClinReady - Task assignments, dates and reviews", x=0.03, ha="left", fontsize=14, weight="bold")
@@ -168,6 +171,7 @@ def table(pdf):
 
 
 def main() -> int:
+    """Write the three-page project management plan PDF."""
     style()
     OUT.parent.mkdir(exist_ok=True)
     with PdfPages(OUT) as pdf:

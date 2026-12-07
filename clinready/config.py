@@ -34,20 +34,24 @@ def load_settings(path: Path | None = None) -> dict:
 
 
 def save_settings(settings: dict, path: Path | None = None) -> None:
+    """Write the settings dict back to config/settings.yaml."""
     with open(path or SETTINGS_PATH, "w", encoding="utf-8") as fh:
         yaml.safe_dump(settings, fh, sort_keys=False, allow_unicode=True)
 
 
 def load_schema(path: Path | None = None) -> dict:
+    """Load the clinical metadata schema and expected sections."""
     return _read_yaml(path or SCHEMA_PATH)
 
 
 def resolve_path(p: str) -> Path:
+    """Resolve a path relative to the project root (absolute paths are returned unchanged)."""
     path = Path(p)
     return path if path.is_absolute() else ROOT / path
 
 
 def get(settings: dict, dotted: str, default: Any = None) -> Any:
+    """Read a nested setting with a dotted key, e.g. get(s, 'scoring.approve_threshold', 75)."""
     cur: Any = settings
     for part in dotted.split("."):
         if not isinstance(cur, dict) or part not in cur:
@@ -62,6 +66,7 @@ def snapshot(settings: dict) -> dict:
 
 
 def api_key_for(settings: dict, provider: str) -> str | None:
+    """Return the API key of a provider from the environment (None if not configured)."""
     env_name = get(settings, f"llm.providers.{provider}.api_key_env", "")
     if not env_name:
         return None

@@ -1,3 +1,4 @@
+"""Configuration & Agents page: LLM provider and models, scoring rules, pricing, agent catalogue and data reset."""
 import copy
 import os
 import shutil

@@ -10,6 +10,7 @@ from .base import AgentResult, Ctx
 
 
 def registry_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Short-circuit exact duplicates of already-vectorized files using a SHA-256 fingerprint."""
     data = Path(state["file_path"]).read_bytes()
     file_sha = tu.sha256_bytes(data)
     existing = ctx.store.find_by_hash("file_sha256", file_sha)
@@ -35,6 +36,7 @@ def registry_agent(state: dict, ctx: Ctx) -> AgentResult:
 
 
 def dedup_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Detect near-duplicates / new versions by MinHash similarity of the extracted text."""
     text = state["full_text"]
     num_perm = cfg.get(ctx.settings, "registry.num_perm", 128)
     dup_t = cfg.get(ctx.settings, "registry.duplicate_threshold", 0.95)

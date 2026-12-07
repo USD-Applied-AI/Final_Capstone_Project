@@ -64,6 +64,7 @@ def _where(filters: dict) -> dict | None:
 def ask(question: str, *, settings: dict | None = None, store: Store | None = None,
         vectorstore: VectorStore | None = None, filters: dict | None = None, top_k: int | None = None,
         history: list[dict] | None = None, auto_filters: bool = True) -> dict:
+    """Answer a question from the shared knowledge base: plan, retrieve, re-rank and generate with citations."""
     settings = settings or cfg.load_settings()
     store = store or Store()
     vs = vectorstore or VectorStore(settings)

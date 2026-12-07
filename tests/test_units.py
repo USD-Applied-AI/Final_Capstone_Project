@@ -1,3 +1,4 @@
+"""Unit tests: parsers, deduplication, PHI detection, text integrity, chunking, extraction and LLM cost accounting."""
 import json
 from types import SimpleNamespace
 

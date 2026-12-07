@@ -24,12 +24,14 @@ def estimate_tokens(text: str) -> int:
 
 
 def price_for(settings: dict, model: str) -> tuple[float, float]:
+    """USD per 1M input/output tokens for a model (falls back to the 'default' price)."""
     pricing = settings.get("pricing", {}) or {}
     p = pricing.get(model) or pricing.get("default") or [0.0, 0.0]
     return float(p[0]), float(p[1])
 
 
 def cost_usd(settings: dict, model: str, prompt_tokens: int, completion_tokens: int) -> float:
+    """Cost of one call in USD from its token counts."""
     pin, pout = price_for(settings, model)
     return prompt_tokens / 1e6 * pin + completion_tokens / 1e6 * pout
 
@@ -51,6 +53,7 @@ def parse_json_loose(text: str) -> dict:
 
 
 class LLMClient:
+    """LLM client used by all agents: one OpenAI-compatible API for every provider, plus offline fallbacks."""
     def __init__(self, settings: dict, store: Store | None = None,
                  run_id: str | None = None, doc_id: str | None = None):
         self.settings = settings
@@ -63,14 +66,17 @@ class LLMClient:
     # ------------------------------------------------------------------ helpers
     @property
     def is_offline(self) -> bool:
+        """True when no LLM provider is configured (deterministic heuristics are used)."""
         return self.provider == "offline"
 
     def model_for(self, agent: str) -> str:
+        """Model configured for an agent (or the offline pseudo-model)."""
         if self.is_offline:
             return OFFLINE_MODEL
         return cfg.get(self.settings, f"agents.{agent}.model", "llama-3.3-70b-versatile")
 
     def agent_enabled(self, agent: str) -> bool:
+        """Whether an agent is allowed to call the LLM."""
         return bool(cfg.get(self.settings, f"agents.{agent}.enabled", True))
 
     def _openai(self):
@@ -170,6 +176,7 @@ class LLMClient:
             return data, {"model": OFFLINE_MODEL, "cost_usd": 0.0, "fallback": True}
 
     def test_connection(self) -> tuple[bool, str]:
+        """Send a tiny prompt to verify provider, key and model; returns (ok, message)."""
         if self.is_offline:
             return True, "Offline mode - no LLM connection needed."
         try:

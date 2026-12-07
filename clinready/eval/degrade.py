@@ -45,6 +45,7 @@ def remove_sections(text: str, keywords: tuple[str, ...] = ("inclusion", "exclus
 
 
 def truncate(text: str, keep: float = 0.15) -> str:
+    """Keep only the first part of the text (simulates an incomplete upload)."""
     return text[: max(500, int(len(text) * keep))]
 
 
@@ -56,6 +57,7 @@ FAKE_PHI = [
 
 
 def inject_phi(text: str, n: int = 6, seed: int = 0) -> str:
+    """Insert synthetic patient-identifier lines at random paragraph positions."""
     rnd = random.Random(seed)
     paras = re.split(r"\n\s*\n", text)
     for _ in range(n):

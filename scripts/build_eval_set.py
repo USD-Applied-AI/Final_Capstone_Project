@@ -28,10 +28,12 @@ from clinready.parsing import parse_file  # noqa: E402
 
 
 def write_txt(text: str, path: Path) -> None:
+    """Write text as a UTF-8 .txt file."""
     path.write_text(text, encoding="utf-8")
 
 
 def write_docx(text: str, path: Path) -> None:
+    """Write text as a Word document (short upper-case/numbered lines become headings)."""
     import docx
 
     d = docx.Document()
@@ -51,6 +53,7 @@ def write_docx(text: str, path: Path) -> None:
 
 
 def write_pptx(text: str, path: Path, chars_per_slide: int = 1400) -> None:
+    """Write text as a PowerPoint deck, one section per slide."""
     from pptx import Presentation
     from pptx.util import Inches, Pt
 
@@ -81,6 +84,7 @@ def write_pptx(text: str, path: Path, chars_per_slide: int = 1400) -> None:
 
 
 def write_pdf(text: str, path: Path) -> None:
+    """Write text as a PDF with a text layer."""
     import pymupdf as fitz
 
     doc = fitz.open()
@@ -108,6 +112,7 @@ WRITERS = {"txt": write_txt, "docx": write_docx, "pptx": write_pptx, "pdf": writ
 
 
 def main() -> int:
+    """Build the labelled evaluation set."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=str(ROOT / "data/raw/ctgov"))
     ap.add_argument("--out", default=str(ROOT / "data/eval/set1"))

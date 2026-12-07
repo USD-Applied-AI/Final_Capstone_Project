@@ -22,6 +22,7 @@ JUPYTER = Path(sys.executable).parent / "jupyter"
 
 
 def main() -> int:
+    """Execute the selected notebooks and export PDFs."""
     pdf_only = "--pdf-only" in sys.argv
     wanted = [a for a in sys.argv[1:] if not a.startswith("--")]
     PDF.mkdir(exist_ok=True)

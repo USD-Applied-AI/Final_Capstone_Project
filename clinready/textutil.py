@@ -31,20 +31,24 @@ DATE_PATTERNS = [
 
 
 def sha256_bytes(data: bytes) -> str:
+    """SHA-256 hex digest of raw bytes (file fingerprint)."""
     return hashlib.sha256(data).hexdigest()
 
 
 def normalize(text: str) -> str:
+    """Lower-case, strip punctuation and collapse whitespace (for hashing and matching)."""
     text = text.lower()
     text = re.sub(r"[^a-z0-9\s]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
 def text_sha256(text: str) -> str:
+    """SHA-256 of the normalised text (same content in any format gives the same hash)."""
     return hashlib.sha256(normalize(text).encode("utf-8")).hexdigest()
 
 
 def minhash_signature(text: str, num_perm: int = 128, shingle: int = 5) -> list[int]:
+    """MinHash signature over word shingles, used for near-duplicate detection."""
     from datasketch import MinHash
 
     words = normalize(text).split()
@@ -58,6 +62,7 @@ def minhash_signature(text: str, num_perm: int = 128, shingle: int = 5) -> list[
 
 
 def minhash_similarity(a: list[int], b: list[int]) -> float:
+    """Estimated Jaccard similarity of two MinHash signatures."""
     if not a or not b or len(a) != len(b):
         return 0.0
     return sum(1 for x, y in zip(a, b) if x == y) / len(a)
@@ -103,6 +108,7 @@ def text_integrity(text: str, sample_chars: int = 200_000) -> dict:
 
 
 def detect_phi(text: str) -> list[dict]:
+    """Find patient identifiers (high risk) and contact details (low risk); examples are masked."""
     hits = []
     for name, rx, severity in PHI_PATTERNS:
         matches = rx.findall(text)
@@ -114,6 +120,7 @@ def detect_phi(text: str) -> list[dict]:
 
 
 def mask(s: str) -> str:
+    """Mask the middle of a sensitive string, e.g. 'Ma****ez'."""
     s = str(s)
     if len(s) <= 4:
         return "*" * len(s)
@@ -143,10 +150,12 @@ def find_dates(text: str) -> list[str]:
 
 
 def nct_ids(text: str) -> Counter:
+    """Count the ClinicalTrials.gov identifiers mentioned in the text."""
     return Counter(NCT.findall(text))
 
 
 def paragraph_duplication(text: str) -> dict:
+    """Share of (long) paragraphs that are repeated within the document."""
     paras = [normalize(p) for p in re.split(r"\n\s*\n", text)]
     paras = [p for p in paras if len(p) >= 80]
     if not paras:

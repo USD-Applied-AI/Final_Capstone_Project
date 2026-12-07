@@ -1,3 +1,4 @@
+"""Agent Trace Explorer page: path through the agent graph, timeline, step outputs, LLM calls and config snapshot."""
 import json
 
 import pandas as pd

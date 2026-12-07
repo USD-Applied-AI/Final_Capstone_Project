@@ -7,6 +7,7 @@ from .base import AgentResult, Ctx
 
 
 def ingestion_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Parse and clean the file, split it into sections and report structural statistics."""
     max_pages = cfg.get(ctx.settings, "ingestion.max_pages", 600)
     min_chars = cfg.get(ctx.settings, "ingestion.min_chars_per_page", 200)
     parsed = parse_file(state["file_path"], max_pages=max_pages,

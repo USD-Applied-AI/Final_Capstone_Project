@@ -1,3 +1,4 @@
+"""Ingest & Process page: upload documents and watch every agent's progress and decision live."""
 import tempfile
 from pathlib import Path
 
@@ -36,6 +37,7 @@ with col_demo:
 
 
 def render_result(final: dict) -> None:
+    """Render one pipeline result: gauge, dimension charts, neural panel, reasons, remediation and metadata."""
     status = final.get("final_status", "failed")
     if status == "failed":
         st.error(f"Pipeline failed: {final.get('error')}")
@@ -86,6 +88,7 @@ def render_result(final: dict) -> None:
 
 
 def process(path: Path, name: str) -> dict:
+    """Run the pipeline on one file inside a live status box and store the result in the session."""
     with st.status(f"Processing **{name}**", expanded=True) as box:
         placeholders = {}
 

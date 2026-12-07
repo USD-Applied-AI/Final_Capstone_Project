@@ -14,6 +14,7 @@ _LOCK = threading.Lock()
 
 
 class ReadinessClassifier:
+    """Trained chunk classifier (fine-tuned transformer or scikit-learn baseline) for inference."""
     def __init__(self, path: str | Path, device: str = "auto"):
         self.path = Path(path)
         self.kind = "sklearn" if (self.path / "model.joblib").exists() else "transformer"
@@ -36,6 +37,7 @@ class ReadinessClassifier:
             self.max_len = int(info.get("max_len", 256))
 
     def predict_proba(self, texts: list[str], batch_size: int = 16) -> np.ndarray:
+        """Class probabilities (n_texts x 5) in the order of dataset.LABELS."""
         if not texts:
             return np.zeros((0, len(LABELS)))
         if self.kind == "sklearn":

@@ -29,6 +29,7 @@ def make_chunks(state: dict, settings: dict) -> list[dict]:
 
 
 def vectorization_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Embed the document's chunks with metadata into the shared vector store (idempotent)."""
     chunks = state.get("chunks") or make_chunks(state, ctx.settings)
     meta = state["metadata"]
     readiness = state["readiness"]

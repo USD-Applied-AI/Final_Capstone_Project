@@ -31,6 +31,7 @@ HEADERS = {"User-Agent": "clinready-research-client/0.1"}
 
 
 def ground_truth(study: dict, doc: dict) -> dict:
+    """Registry metadata of one study/document, used as ground truth."""
     ps = study.get("protocolSection", {})
     ident = ps.get("identificationModule", {})
     design = ps.get("designModule", {})
@@ -56,6 +57,7 @@ def ground_truth(study: dict, doc: dict) -> dict:
 
 
 def main() -> int:
+    """Download documents and append their ground truth to ground_truth.jsonl."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=30, help="number of documents to download")
     ap.add_argument("--types", nargs="+", default=["Prot", "SAP", "ICF", "Prot_SAP"],

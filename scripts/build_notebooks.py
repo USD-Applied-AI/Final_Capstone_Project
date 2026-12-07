@@ -29,14 +29,17 @@ print("project root:", ROOT)"""
 
 
 def md(text: str) -> dict:
+    """Markdown notebook cell."""
     return {"cell_type": "markdown", "metadata": {}, "source": text.strip("\n")}
 
 
 def code(text: str) -> dict:
+    """Code notebook cell."""
     return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": text.strip("\n")}
 
 
 def notebook(cells: list[dict]) -> dict:
+    """Notebook JSON structure from a list of cells."""
     return {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                          "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
 
@@ -556,6 +559,7 @@ files.download("eval_results.zip")"""),
 
 
 def main() -> int:
+    """Write all notebooks."""
     OUT.mkdir(exist_ok=True)
     for name, cells in NB.items():
         (OUT / f"{name}.ipynb").write_text(json.dumps(notebook(cells), indent=1), encoding="utf-8")

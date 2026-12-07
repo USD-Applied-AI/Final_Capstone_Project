@@ -31,10 +31,12 @@ SHORT = {"nlpie/tiny-biobert": "TinyBioBERT", "nreimers/MiniLM-L6-H384-uncased":
 
 
 def load(p):
+    """Read a JSON file."""
     return json.loads(Path(p).read_text(encoding="utf-8"))
 
 
 def main() -> int:
+    """Create the Results figures and statistics."""
     stats: dict = {}
     best = load(BEST_DIR / "results.json")
     base = load(ROOT / "models/baseline_tfidf_lr/results.json")

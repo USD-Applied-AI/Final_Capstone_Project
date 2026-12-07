@@ -31,6 +31,7 @@ MODELS = ROOT / "models"
 
 
 def set_seed(seed: int) -> None:
+    """Seed Python, NumPy and PyTorch for reproducibility."""
     random.seed(seed)
     np.random.seed(seed)
     try:
@@ -43,6 +44,7 @@ def set_seed(seed: int) -> None:
 
 
 def metrics(y_true, y_pred) -> dict:
+    """Accuracy, macro-F1, binary not-ready F1, per-class report and confusion matrix."""
     from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
@@ -213,6 +215,7 @@ def train_transformer(model_name: str = "distilbert-base-uncased", data_dir: Pat
 
 
 def main() -> int:
+    """Command-line entry point (baseline or transformer)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("kind", choices=["baseline", "transformer"])
     ap.add_argument("--model", default="distilbert-base-uncased")

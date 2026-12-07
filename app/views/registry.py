@@ -1,3 +1,4 @@
+"""Document Registry & Review page: shared registry, human review queue, per-document report and admin actions."""
 from pathlib import Path
 
 import pandas as pd

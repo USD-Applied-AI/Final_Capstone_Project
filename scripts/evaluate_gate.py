@@ -31,6 +31,7 @@ from clinready.vectorstore import VectorStore  # noqa: E402
 
 
 def override_settings(settings: dict, provider: str | None, model: str | None, embedding: str | None) -> dict:
+    """Apply command-line overrides (provider, model, embedding) to the settings."""
     if provider:
         settings["llm"]["provider"] = provider
     if model:
@@ -42,6 +43,7 @@ def override_settings(settings: dict, provider: str | None, model: str | None, e
 
 
 def outcome(decision: str) -> str:
+    """Map a pipeline decision to ready / not_ready / duplicate."""
     if decision == "approved":
         return "ready"
     if decision == "duplicate":
@@ -50,6 +52,7 @@ def outcome(decision: str) -> str:
 
 
 def token_overlap(a, b) -> float:
+    """Share of the reference's tokens that appear in the prediction."""
     if not a or not b:
         return 0.0
     ta = set(tu.normalize(str(a)).split())
@@ -58,6 +61,7 @@ def token_overlap(a, b) -> float:
 
 
 def metadata_accuracy(pred: dict, truth: dict) -> dict:
+    """Per-field correctness of extracted metadata against the registry ground truth."""
     res = {}
     res["nct_id"] = pred.get("nct_id") == truth.get("nct_id")
     tp = normalize_phase(truth.get("phase")) if truth.get("phase") else None
@@ -77,6 +81,7 @@ def metadata_accuracy(pred: dict, truth: dict) -> dict:
 
 
 def main() -> int:
+    """Run the gate evaluation and write results.csv and summary.json."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default=str(ROOT / "data/eval/set1"))
     ap.add_argument("--name", default="run")

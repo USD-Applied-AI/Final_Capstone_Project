@@ -16,6 +16,7 @@ SECTION_HINTS = ("synopsis", "summary", "objective", "endpoint", "outcome", "des
 
 
 def normalize_phase(value) -> str | None:
+    """Normalise free-text phase values ('Phase II/III') to the registry vocabulary ('PHASE2/PHASE3')."""
     if not value:
         return None
     v = str(value).upper().replace(" ", "").replace("PHASE", "")
@@ -33,6 +34,7 @@ def normalize_phase(value) -> str | None:
 
 
 def infer_doc_type(text: str, filename: str, schema: dict) -> tuple[str, dict]:
+    """Infer the document type from keyword signals and the filename; returns (type, per-type scores)."""
     head = text[:20000].lower()
     scores = {}
     for dtype, signals in schema.get("doc_type_signals", {}).items():
@@ -113,6 +115,7 @@ def pre_extract(text: str, filename: str, schema: dict) -> dict:
 
 
 def build_excerpt(state: dict, max_chars: int = 12000) -> str:
+    """Build the LLM excerpt: document start plus synopsis/objective/design sections, capped in length."""
     text = state["full_text"]
     parts = [text[:7000]]
     used = len(parts[0])
@@ -125,6 +128,7 @@ def build_excerpt(state: dict, max_chars: int = 12000) -> str:
 
 
 def extraction_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """Extract business metadata, keywords and evidence quotes (LLM with regex hints and fallback)."""
     schema = ctx.schema
     filename = state["filename"]
     hints = pre_extract(state["full_text"], filename, schema)

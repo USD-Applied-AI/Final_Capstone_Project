@@ -1,3 +1,4 @@
+"""Shared pytest fixtures: synthetic documents in every format and an isolated store / vector database."""
 import shutil
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ from make_demo_docs import ICF, PROTOCOL  # noqa: E402
 
 @pytest.fixture(scope="session")
 def samples(tmp_path_factory) -> dict[str, Path]:
+    """Synthetic documents in every format (clean, duplicates, degraded, PHI, slides)."""
     d = tmp_path_factory.mktemp("samples")
     files = {
         "protocol_pdf": d / "protocol.pdf", "protocol_docx": d / "protocol_same.docx", "protocol_copy": d / "protocol_copy.pdf",
@@ -36,6 +38,7 @@ def samples(tmp_path_factory) -> dict[str, Path]:
 
 @pytest.fixture()
 def settings() -> dict:
+    """Offline settings with the hashing embedder and the neural agent disabled."""
     s = cfg.load_settings()
     s["llm"]["provider"] = "offline"
     s["embedding"]["provider"] = "hash"
@@ -45,6 +48,7 @@ def settings() -> dict:
 
 @pytest.fixture()
 def workspace(tmp_path, settings):
+    """Isolated SQLite store and vector store in a temporary directory."""
     store = Store(tmp_path / "test.db")
     vs = VectorStore(settings, path=tmp_path / "vs")
     return store, vs

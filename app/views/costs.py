@@ -1,3 +1,4 @@
+"""Agent Cost Monitoring page: spend, tokens, latency and failures per agent/model, dedup savings and budget projections."""
 import time
 
 import pandas as pd

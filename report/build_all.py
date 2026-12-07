@@ -31,6 +31,7 @@ def to_pdf(docx_path: Path) -> None:
 
 
 def main() -> int:
+    """Build every weekly draft and the full report (.docx + .pdf)."""
     for folder, stem, sections, cites in JOBS:
         out = ROOT / folder / f"{stem}.docx"
         build(sections, out, abstract=(folder == "report"), cite_from=cites)

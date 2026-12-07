@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main() -> int:
+    """Write dist/clinready_colab_bundle.zip."""
     out = ROOT / "dist" / "clinready_colab_bundle.zip"
     out.parent.mkdir(exist_ok=True)
     files = [p for p in (ROOT / "clinready").rglob("*.py") if "__pycache__" not in p.parts]

@@ -1,3 +1,4 @@
+"""Data Quality Dashboard page: portfolio view of readiness scores, dimensions, recurring issues and section coverage."""
 import re
 from collections import Counter
 

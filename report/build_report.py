@@ -97,16 +97,19 @@ class Writer:
         return para
 
     def para(self, anchor, text):
+        """Insert a justified body paragraph."""
         p = self._new_p(anchor)
         p.add_run(text)
         p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         return p
 
     def h2(self, anchor, text):
+        """Insert a level-2 heading."""
         p = self._new_p(anchor, style="Heading 2")
         p.add_run(text)
 
     def figure(self, anchor, file, label, caption, width=3.25):
+        """Insert a centred figure with the template's two-line caption below it."""
         p = self._new_p(anchor)
         p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.keep_with_next = True
@@ -118,6 +121,7 @@ class Writer:
         c2.add_run(caption)
 
     def table(self, anchor, label, caption, header, rows, widths):
+        """Insert a captioned table with a shaded header row."""
         c1 = self._new_p(anchor, style="Caption"); c1.add_run(label); c1.paragraph_format.keep_with_next = True
         c2 = self._new_p(anchor, style="Caption"); c2.add_run(caption); c2.paragraph_format.keep_with_next = True
         t = self.d.add_table(rows=1 + len(rows), cols=len(header))
@@ -142,6 +146,7 @@ class Writer:
         spacer.paragraph_format.space_after = Pt(2)
 
     def ref(self, anchor, runs):
+        """Insert one Works Cited entry (APA, hanging indent, italic runs)."""
         p = self._new_p(anchor, proto=self.ref_proto)
         for text, italic in runs:
             r = p.add_run(text)
@@ -149,6 +154,7 @@ class Writer:
 
 
 def write_blocks(w: Writer, anchor, blocks):
+    """Write paragraphs, sub-headings, figures and tables before an anchor element."""
     for b in blocks:
         kind = b[0]
         if kind == "p":
@@ -266,6 +272,7 @@ def build(sections: list[str], out: Path, extra: dict | None = None, abstract: b
 
 
 def main() -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--sections", nargs="+", required=True)
     ap.add_argument("--out", required=True)

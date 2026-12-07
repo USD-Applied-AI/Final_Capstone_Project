@@ -51,6 +51,7 @@ Return JSON: {{"faithfulness": float, "reason": str}}"""
 
 
 def build_kb(eval_dir: Path, labels: list[dict], settings: dict, work: Path) -> tuple[Store, VectorStore]:
+    """Process every file into an isolated knowledge base (registry + vector store)."""
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -63,6 +64,7 @@ def build_kb(eval_dir: Path, labels: list[dict], settings: dict, work: Path) -> 
 
 
 def questions_from_truth(gt: dict, sources: set[str]) -> list[dict]:
+    """Questions with reference answers derived from the registry records."""
     qs = []
     for src, t in gt.items():
         if src not in sources or not t.get("nct_id"):
@@ -83,6 +85,7 @@ def questions_from_truth(gt: dict, sources: set[str]) -> list[dict]:
 
 
 def recall_tokens(text: str, truth: str) -> float:
+    """Share of the reference answer's content words found in a text."""
     tt = [w for w in tu.normalize(truth).split() if w not in tu.STOPWORDS]
     if not tt:
         return 0.0
@@ -91,6 +94,7 @@ def recall_tokens(text: str, truth: str) -> float:
 
 
 def lexical_faithfulness(answer: str, context: str) -> float:
+    """Share of answer sentences whose content words are supported by the context."""
     sents = [s for s in re.split(r"(?<=[.!?])\s+|\n", re.sub(r"\[\d+\]", "", answer)) if len(s.split()) >= 4]
     if not sents:
         return 1.0
@@ -104,6 +108,7 @@ def lexical_faithfulness(answer: str, context: str) -> float:
 
 
 def evaluate(kind: str, store: Store, vs: VectorStore, settings: dict, qs: list[dict], variant_of: dict) -> list[dict]:
+    """Ask every question of one knowledge base and score the RAGAS-style metrics."""
     judge = LLMClient(settings, store)
     out = []
     for q in qs:
@@ -132,6 +137,7 @@ def evaluate(kind: str, store: Store, vs: VectorStore, settings: dict, qs: list[
 
 
 def main() -> int:
+    """Build gated and ungated knowledge bases and compare them."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default=str(ROOT / "data/eval/set1"))
     ap.add_argument("--name", default="rag_eval")

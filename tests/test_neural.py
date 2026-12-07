@@ -29,6 +29,7 @@ def test_corruptions_change_text_and_phi_is_detectable():
 
 @pytest.fixture(scope="module")
 def tiny_model(samples, tmp_path_factory):
+    """Train a small TF-IDF classifier on the synthetic corpus for integration tests."""
     src = tmp_path_factory.mktemp("corpus")
     # a small corpus: the synthetic protocol + consent form, duplicated under different names so every split has docs
     for i in range(7):

@@ -16,6 +16,7 @@ CONNECTOR_START = re.compile(r"^(and|or|but|however|this|these|those|it|they|whi
 
 
 def section_coverage(state: dict, schema: dict, doc_type: str) -> dict:
+    """Score how many of the sections expected for this document type appear as headings, in the TOC or only in text."""
     expected = schema.get("expected_sections", {}).get(doc_type) or []
     if not expected:
         return {"doc_type": doc_type, "coverage_pct": 50.0, "sections": [],
@@ -84,6 +85,7 @@ def _offline_judge(state: dict, chunks: list[dict]) -> dict:
 
 
 def context_dq_agent(state: dict, ctx: Ctx) -> AgentResult:
+    """LLM-as-a-judge context assessment combined with deterministic section coverage."""
     settings, schema = ctx.settings, ctx.schema
     doc_type = state["metadata"].get("doc_type") or "other"
     coverage = section_coverage(state, schema, doc_type)

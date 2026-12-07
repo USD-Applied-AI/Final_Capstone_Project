@@ -1,3 +1,4 @@
+"""RAG Assistant page: chat with the shared knowledge base, with retrieval filters and cited sources."""
 import streamlit as st
 
 from common import fmt_usd, get_settings, get_store
@@ -14,6 +15,7 @@ st.caption("Ask questions across every approved clinical document. Answers cite 
 
 @st.cache_resource
 def vector_store(path: str, embedding: str) -> VectorStore:
+    """Open the shared vector store once per path/embedding combination."""
     return VectorStore(settings)
 
 

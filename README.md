@@ -1,196 +1,251 @@
-# ClinReady — An Agentic AI-Readiness Gateway for Clinical Trial Document RAG
+# ClinReady: An Agentic AI-Readiness Gateway for Clinical Trial Document RAG
 
-*AAI-590 Capstone · M.S. Applied Artificial Intelligence · University of San Diego*
+This project is a part of the AAI-590 (Capstone) course in the Applied Artificial Intelligence Program at the
+University of San Diego (USD).
 
-ClinReady decides whether a clinical trial document (protocol, statistical analysis plan, consent form, …) is
-**fit for AI use before it is vectorized**, and maintains one shared, quality-gated vector store that every team
-reuses instead of re-embedding the same documents.
-
-A multi-agent pipeline parses any format (PDF / Word / PowerPoint / text), cleans it, detects duplicates, extracts
-business metadata with an LLM, and scores readiness with three independent signals: **classic data-quality
-dimensions**, an **LLM-as-a-judge context assessment**, and a **fine-tuned transformer** that classifies every chunk
-as clean / OCR-noise / shuffled / PHI / fragment. Approved documents are embedded once into ChromaDB and served
-through a cited RAG assistant; everything else goes to a human review queue with remediation advice.
-
-```
-Upload ─► Registry ─► Ingestion+Cleaning ─► Near-dup ─► Metadata extraction (LLM)
-                                                  │
-           Classic DQ (9 dims) ─► Context DQ (LLM judge) ─► Neural DQ (fine-tuned DistilBERT-class model)
-                                                  │
-                         Readiness scoring ─► approve ─► Vectorize ─► shared vector DB ─► RAG assistant
-                                          └─► remediate ─► human review queue   └─► reject
-           (exact / near duplicates short-circuit to "reuse existing vectors")
-```
+**-- Project Status: Completed**
 
 ---
 
-## Where each required project element lives
+## Installation
 
-| Guideline element | Notebook (narrative + results) | Implementation |
-|---|---|---|
-| **Data Cleaning** | [`notebooks/01_data_collection_and_cleaning.ipynb`](notebooks/01_data_collection_and_cleaning.ipynb) | `scripts/fetch_ctgov.py`, `clinready/cleaning.py`, `clinready/parsing.py` |
-| **Exploratory Data Analysis** | [`notebooks/02_exploratory_data_analysis.ipynb`](notebooks/02_exploratory_data_analysis.ipynb) | `clinready/textutil.py`, `clinready/training/dataset.py` |
-| **Model/Pipeline Design and Building** | [`notebooks/03_pipeline_design_and_build.ipynb`](notebooks/03_pipeline_design_and_build.ipynb) | `clinready/orchestrator.py`, `clinready/agents/*` |
-| **Model Training** | [`notebooks/04_model_training.ipynb`](notebooks/04_model_training.ipynb) | `clinready/training/train.py` |
-| **Model Optimization** | [`notebooks/05_model_optimization.ipynb`](notebooks/05_model_optimization.ipynb) | `clinready/training/optimize.py` |
-| **Model/Pipeline Analysis and Discussion** | [`notebooks/06_evaluation_and_analysis.ipynb`](notebooks/06_evaluation_and_analysis.ipynb) | `scripts/evaluate_gate.py`, `scripts/evaluate_rag.py` |
-
-PDF exports of all executed notebooks are in [`notebooks/pdf/`](notebooks/pdf/).
-
----
-
-## Quick start
+Tested on Windows 11 and Python 3.12. A CUDA GPU is optional (used for model training and faster inference).
+Full step-by-step instructions, including troubleshooting, are in [setup.md](setup.md).
 
 ```powershell
+git clone https://github.com/USD-Applied-AI/Final_Capstone_Project.git
+cd Final_Capstone_Project
 python -m venv .venv
-.venv\Scripts\activate
-pip install torch --index-url https://download.pytorch.org/whl/cu126   # or the CPU build from PyPI
+.venv\Scripts\activate                     # macOS/Linux: source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu126   # or `pip install torch` for CPU only
 pip install -r requirements.txt
 
-python scripts/make_demo_docs.py          # synthetic demo documents covering every pipeline path
-streamlit run app/app.py                  # http://localhost:8501 -> "Ingest & Process" -> "Process demo set"
+python scripts/make_demo_docs.py           # synthetic demo documents covering every pipeline path
+streamlit run app/app.py                   # open http://localhost:8501 -> "Ingest & Process" -> "Process demo set"
+python -m pytest -q                        # 26 automated tests (fully offline)
 ```
 
-Reproduce the data, model and results end-to-end by running notebooks `01` → `06` in order
-(`jupyter nbconvert --to notebook --execute --inplace notebooks/0*.ipynb`). Trained weights are not committed
-(GitHub's 100 MB limit); notebooks 04–05 recreate them in `models/`.
-
-### LLM provider
-
-The default provider is `offline` (deterministic heuristics, no key, $0) so everything runs out of the box. For the
-LLM agents, put `GROQ_API_KEY=...` in `.env` (see `.env.example`) or run a local model with Ollama, then choose the
-provider and a model per agent in **⚙️ Configuration**. Every LLM agent falls back to its heuristic if a call fails;
-the failure is visible in the trace.
+The app runs without any API key (the LLM agents fall back to deterministic heuristics). To enable the LLM agents,
+copy `.env.example` to `.env`, add a `GROQ_API_KEY`, and select the provider in the **Configuration** tab.
 
 ---
 
-## UI (Streamlit)
+## Project Intro/Objective
 
-| Tab | Content |
+Pharmaceutical teams increasingly use retrieval-augmented generation (RAG) to question large clinical-trial
+documents such as protocols, statistical analysis plans and consent forms. These documents are usually embedded into
+a vector database **without any check that they are fit for AI use** (scanned pages, OCR errors, boilerplate, missing
+sections, patient identifiers), and different teams re-embed the same files again and again.
+
+The main purpose of this project is to build **ClinReady**, a multi-agent gateway that decides *before
+vectorization* whether a clinical document is AI-ready, embeds each approved document once into a shared vector
+store, routes borderline documents to a human reviewer, and makes every agent decision, LLM call and cost visible.
+The potential impact is fewer hallucinated answers in regulated settings, lower duplicated processing cost, and a
+shared, governed knowledge base for every team.
+
+---
+
+## Methods Used
+
+- Natural Language Processing (NLP)
+- Deep Learning: transformer fine-tuning (DistilBERT, TinyBioBERT, MiniLM, DistilBioBERT)
+- Machine Learning: TF-IDF + logistic regression baseline, hyperparameter optimization
+- Weak supervision (programmatically generated labels)
+- Large Language Models: LLM-as-a-judge, schema-constrained metadata extraction
+- Agentic AI / multi-agent orchestration
+- Retrieval-Augmented Generation (RAG) and RAGAS-style evaluation
+- Data quality assessment, data cleaning and deduplication (MinHash)
+- Data visualization and dashboards
+- Ethics for AI: PHI/PII detection, human-in-the-loop review
+
+---
+
+## Technologies
+
+- Python 3.12
+- PyTorch, Hugging Face Transformers, scikit-learn
+- LangGraph (agent orchestration)
+- ChromaDB (vector database), sentence-transformers all-MiniLM-L6-v2 embeddings
+- Groq API / Ollama / any OpenAI-compatible endpoint for open-source LLMs
+- Streamlit and Plotly (user interface and dashboards)
+- SQLite (registry, agent traces, cost ledger)
+- PyMuPDF, python-docx, python-pptx (document parsing)
+- Jupyter Notebooks, Matplotlib, pytest
+- Google Colab (T4 GPU) for the larger model runs
+
+---
+
+## Project Description
+
+### Pipeline
+
+![ClinReady agent graph](report/figures/fig_method_1_pipeline.png)
+
+A LangGraph orchestrator runs nine agents: a **registry** agent (file fingerprint), an **ingestion** agent (parsing
+and cleaning of PDF/DOCX/PPTX/TXT), a **near-duplicate** agent (MinHash), a **metadata extraction** agent (LLM with
+evidence quotes), and three independent readiness judges:
+
+1. **Classic DQ:** nine rule-based dimensions (completeness, validity, accuracy, consistency, uniqueness, timeliness,
+   readability, structure, privacy).
+2. **Context DQ:** an LLM-as-a-judge plus section coverage against ICH guidance.
+3. **Neural DQ:** a fine-tuned transformer that classifies each chunk.
+
+A **scoring** agent combines the three into an AI-Readiness Score (0–100) with hard rules and decides *approve*,
+*remediate* (human review) or *reject*. A **vectorization** agent embeds approved documents once into ChromaDB.
+
+### Dataset
+
+- **Source:** [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/api), whose documents are public under
+  the 2017 Final Rule. In a live system, documents would come from a sponsor's eTMF or document-management system.
+- **Size:** 46 documents from 31 trials. 4 are image-only scans, leaving 42 usable documents (22 protocols,
+  6 statistical analysis plans and 14 consent forms) totalling 1,627 pages and about 496,000 words.
+- **Ground truth:** each trial's structured registry record (sponsor, phase, conditions, interventions, endpoints,
+  enrollment).
+- **Training data:** 3,774 labelled text chunks created by weak supervision. Each clean chunk is paired with a copy
+  carrying one defect (OCR noise, shuffled sentences, patient identifiers or fragment). Splits are made by document:
+  32 documents for training, 6 for validation and 8 for test.
+
+**Data dictionary**
+
+| Level | Variable | Description |
+|---|---|---|
+| Document | doc_type | protocol, statistical analysis plan (SAP) or informed consent form (ICF) |
+| Document | pages, words | document length after cleaning |
+| Document | headings per 1,000 words | structural density |
+| Document | reading ease | Flesch reading ease of the text |
+| Document | garbled-token ratio | share of tokens that look like OCR or encoding damage |
+| Document | function-word ratio | share of common words such as "the" or "of" (low = fragmented text) |
+| Document | repeated paragraphs | share of duplicated paragraphs |
+| Document | PHI / contact matches | patient identifiers (high risk) and contact details (low risk) |
+| Registry | nct_id, sponsor, phase | trial identifier, lead sponsor, trial phase |
+| Registry | conditions, interventions | diseases studied and treatments tested |
+| Registry | primary / secondary endpoints | outcome measures |
+| Registry | target_enrollment, document_date | planned participants and document date |
+| Chunk | text | about 1,000 characters of document text |
+| Chunk | label | clean, ocr_noise, shuffled, phi or fragment |
+
+### Questions and hypotheses
+
+1. Can the gateway separate AI-ready from degraded documents, and does a fine-tuned transformer beat rule-based and
+   bag-of-words baselines at recognising defective text?
+2. Does a RAG assistant built on the *gated* corpus retrieve better context than one built on an *ungated* corpus?
+3. Does the registry prevent redundant vectorization of documents already processed?
+
+### Analysis, visualization and modeling
+
+- Cleaning removed 3,465 running header/footer lines, 506 page numbers and 183 broken words; the median document
+  lost 16% of its characters as boilerplate.
+- 11 fine-tuning configurations (5 backbones × learning rates × sequence length) were trained, and the final model
+  was selected on validation macro-F1. **DistilBERT** won (validation 0.760, test **0.777**), with the 5× smaller
+  TinyBioBERT at 0.758.
+
+![Per-class F1](report/figures/fig_res_2_per_class.png)
+
+| Result (held-out data) | Value |
 |---|---|
-| 🏠 Overview | KPIs, pipeline diagram, readiness distribution, recent activity |
-| 📤 Ingest & Process | Upload; live per-agent progress; readiness gauge; classic / context / neural breakdowns; reasons; remediation |
-| 🔍 Agent Trace Explorer | Path through the agent graph, timeline, every step's output, every LLM/model call (prompt, response, tokens, latency, cost), config snapshot |
-| 📚 Document Registry & Review | Shared registry, filters, export; human-in-the-loop review queue (approve & vectorize / reject); per-document report and stored chunks |
-| 💬 RAG Assistant | Query-planner → filtered hybrid retrieval → cited answers with source readiness scores |
-| 📊 Data Quality Dashboard | Decisions by type, classic vs context scatter, dimension heatmap, weakest dimensions, recurring issues, section coverage |
-| 💰 Agent Cost Monitoring | Spend by agent / model / day, tokens, latency p50/p95, failures, cost per document, dedup savings, what-if model re-pricing, budget projection, insights, call ledger |
-| ⚙️ Configuration & Agents | Provider & API key, model per agent, neural classifier, thresholds, weights, pricing, agent catalog with prompts, data reset |
+| Chunk classifier macro-F1: rules / TF-IDF / DistilBERT | 0.646 / 0.543 / **0.777** |
+| Readiness gate precision / recall (with neural agent) | **0.80 / 0.75** (recall 0.69 without it) |
+| Degraded documents kept out of the vector store | 12 of 16 |
+| RAG context precision: gated vs ungated | **0.29** vs 0.24 (pilot, 35 questions) |
+| Throughput | ~4 s per document (T4), 2.4 ms per chunk classification |
+
+### Roadblocks and challenges
+
+- **A length shortcut in the training data.** EDA showed fragment chunks were 40% shorter than clean ones, so models
+  could learn length instead of content. Corruptions were made length-preserving.
+- **Limited compute.** The laptop GPU (2 GB) could only train compact models, so the larger backbones were trained
+  on a Colab T4 with identical code and data.
+- **Defects that are hard to see.** Shuffled sentences (F1 0.09) and missing or truncated sections are nearly
+  invisible at chunk level; they need document-level judges.
+- **Format conversion breaks duplicate detection.** Converting a PDF to PPTX/TXT changes the text enough that only
+  2 of 7 converted copies were recognised as duplicates; text normalisation before hashing is the next step.
 
 ---
 
-## Repository map (every file)
+## Repository structure and required project elements
+
+| Required element | Notebook (narrative + results; PDF in `notebooks/pdf/`) | Implementation |
+|---|---|---|
+| Data Cleaning | [01_data_collection_and_cleaning](notebooks/01_data_collection_and_cleaning.ipynb) | `scripts/fetch_ctgov.py`, `clinready/cleaning.py`, `clinready/parsing.py` |
+| Exploratory Data Analysis | [02_exploratory_data_analysis](notebooks/02_exploratory_data_analysis.ipynb) | `clinready/textutil.py`, `clinready/training/dataset.py` |
+| Model/Pipeline Design and Building | [03_pipeline_design_and_build](notebooks/03_pipeline_design_and_build.ipynb) | `clinready/orchestrator.py`, `clinready/agents/` |
+| Model Training | [04_model_training](notebooks/04_model_training.ipynb) | `clinready/training/train.py` |
+| Model Optimization | [05_model_optimization](notebooks/05_model_optimization.ipynb) | `clinready/training/optimize.py`, `notebooks/colab_model_sweep.ipynb` |
+| Model/Pipeline Analysis and Discussion | [06_evaluation_and_analysis](notebooks/06_evaluation_and_analysis.ipynb) | `scripts/evaluate_gate.py`, `scripts/evaluate_rag.py` |
 
 ```
-README.md                      this file
-requirements.txt               Python dependencies (torch installed separately, see Quick start)
-.env.example                   template for API keys (.env is git-ignored)
-.gitignore                     excludes venv, generated data, model weights, secrets
-.streamlit/config.toml         UI theme and upload limit
+README.md / setup.md / LICENSE      project overview, setup guide, MIT licence
+requirements.txt                    Python dependencies (install torch first, see setup.md)
+.env.example                        template for API keys (.env itself is git-ignored)
+.streamlit/config.toml              UI theme and upload limit
 
-app/                           Streamlit user interface
-  app.py                       entry point; page navigation and sidebar provider status
-  common.py                    shared UI helpers: cached store, palette, chart styling, gauge, neural panel
-  views/overview.py            landing page KPIs, pipeline diagram, readiness histogram, recent activity
-  views/ingest.py              upload + live agent progress + per-document result cards
-  views/trace.py               agent trace explorer (graph path, timeline, step details, LLM calls, config)
-  views/registry.py            document registry, human review queue, document detail, re-run / delete
-  views/chat.py                RAG assistant with retrieval filters and cited sources
-  views/quality.py             portfolio data-quality dashboard
-  views/costs.py               agent cost / latency / token monitoring, savings, projections
-  views/settings.py            configuration editor, agent catalog with prompts, admin reset
+app/                                Streamlit user interface
+  app.py                            entry point; page navigation and sidebar provider status
+  common.py                         shared helpers: cached store, palette, chart styling, gauge, neural panel
+  views/overview.py                 KPIs, pipeline diagram, readiness histogram, recent activity
+  views/ingest.py                   upload + live per-agent progress + result cards
+  views/trace.py                    agent trace explorer (graph path, timeline, step details, LLM calls, config)
+  views/registry.py                 document registry, human review queue, document detail, re-run / delete
+  views/chat.py                     RAG assistant with retrieval filters and cited sources
+  views/quality.py                  portfolio data-quality dashboard
+  views/costs.py                    agent cost / latency / token monitoring, savings, projections
+  views/settings.py                 configuration editor, agent catalogue with prompts, admin reset
 
-clinready/                     core Python package
-  __init__.py                  package version
-  config.py                    load/save settings.yaml and schema; API-key lookup from environment
-  db.py                        SQLite store: documents, runs, agent steps, LLM call ledger, dedup savings
-  llm.py                       provider-agnostic LLM client (Groq/Ollama/OpenAI-compatible) with token & cost metering
-  prompts.py                   prompt templates of all LLM agents
-  parsing.py                   PDF / DOCX / PPTX / TXT parsers, heading detection, section splitting
-  cleaning.py                  data cleaning: running headers/footers, page numbers, hyphenation, whitespace
-  textutil.py                  hashing, MinHash, text-integrity signals, PHI patterns, dates, chunking
-  vectorstore.py               ChromaDB wrapper (+ dependency-free hashing embedder for tests)
-  orchestrator.py              LangGraph state machine wiring the agents; human approval; deletion
-  rag.py                       RAG chat agent: query planning, filtered retrieval, hybrid re-ranking, cited answers
-  agents/base.py               agent context/result types and the agent catalog shown in the UI
-  agents/registry.py           Registry agent (exact fingerprint) and Near-duplicate agent (MinHash)
-  agents/ingestion.py          Ingestion agent: parse + clean + structure statistics
-  agents/extraction.py         Metadata extraction agent: regex pre-extraction + LLM extraction with evidence
-  agents/classic_dq.py         Classic DQ agent: 9 dimensions incl. structure and PHI privacy
-  agents/context_dq.py         Context DQ agent: LLM-as-a-judge + deterministic section coverage
-  agents/neural_dq.py          Neural DQ agent: fine-tuned chunk classifier as a readiness signal
-  agents/scoring.py            Readiness scoring: weighted score, hard rules, decision, remediation advice
-  agents/vectorization.py      Section-aware chunking with contextual headers -> vector DB
-  eval/degrade.py              controlled document degradations used to build labeled evaluation sets
-  training/dataset.py          weakly-supervised chunk dataset (clean + 4 corruption classes), split by document
-  training/train.py            TF-IDF+LR baseline and transformer fine-tuning loop (fp16, warm-up, early stopping)
-  training/optimize.py         backbone / learning-rate / sequence-length sweep, best-model selection, rule comparator
-  training/model.py            cached inference wrapper used by the Neural DQ agent
+clinready/                          core Python package
+  config.py                         load/save settings and schema; API-key lookup from the environment
+  db.py                             SQLite store: documents, runs, agent steps, LLM call ledger, savings
+  llm.py                            provider-agnostic LLM client (Groq/Ollama/OpenAI-compatible) with cost metering
+  prompts.py                        prompt templates of all LLM agents
+  parsing.py                        PDF / DOCX / PPTX / TXT parsers, heading detection, section splitting
+  cleaning.py                       data cleaning: running headers/footers, page numbers, hyphenation, whitespace
+  textutil.py                       hashing, MinHash, text-integrity signals, PHI patterns, dates, chunking
+  vectorstore.py                    ChromaDB wrapper (ONNX / GPU sentence-transformers / hashing embedder)
+  orchestrator.py                   LangGraph state machine wiring the agents; human approval; deletion
+  rag.py                            RAG agent: query planning, filtered retrieval, hybrid re-ranking, cited answers
+  agents/                           registry, ingestion, extraction, classic_dq, context_dq, neural_dq,
+                                    scoring, vectorization agents (+ base.py: shared types and agent catalogue)
+  eval/degrade.py                   controlled document degradations for the labelled evaluation sets
+  training/dataset.py               weakly supervised chunk dataset (5 classes), split by document
+  training/train.py                 TF-IDF+LR baseline and transformer fine-tuning loop (fp16, warm-up, early stopping)
+  training/optimize.py              backbone / learning-rate / length sweep, best-model selection, rule comparator
+  training/model.py                 cached inference wrapper used by the Neural DQ agent
 
-config/
-  settings.yaml                all tunables: provider, models, weights, thresholds, pricing, paths
-  clinical_schema.yaml         business metadata schema and expected sections per document type (ICH E3/E6, 21 CFR 50.25)
+config/settings.yaml                all tunables: provider, models, weights, thresholds, pricing, paths
+config/clinical_schema.yaml         metadata schema and expected sections per document type (ICH E3/E6, 21 CFR 50.25)
 
 scripts/
-  fetch_ctgov.py               download protocols/SAPs/ICFs + registry ground truth from ClinicalTrials.gov API v2
-  build_eval_set.py            build a labeled document-level evaluation set (clean, converted, degraded, duplicates)
-  evaluate_gate.py             H1/H3: readiness-gate precision/recall, duplicate detection, metadata accuracy, cost
-  evaluate_rag.py              H2: gated vs ungated knowledge base, RAGAS-style metrics
-  make_demo_docs.py            synthetic demo documents (fictional trial) covering every pipeline path
-  build_notebooks.py           generates the six submission notebooks and the Colab sweep notebook
-  make_colab_bundle.py         packages code + training data for the Colab sweep (dist/clinready_colab_bundle.zip)
+  fetch_ctgov.py                    download protocols/SAPs/ICFs + registry ground truth (ClinicalTrials.gov API v2)
+  build_eval_set.py                 labelled document-level evaluation set (clean, converted, degraded, duplicates)
+  evaluate_gate.py                  readiness-gate precision/recall, duplicate detection, metadata accuracy, cost
+  evaluate_rag.py                   gated vs ungated knowledge base, RAGAS-style metrics
+  make_demo_docs.py                 synthetic demo documents (fictional trial) for every pipeline path
+  build_notebooks.py                generates the submission and Colab notebooks
+  run_notebooks.py                  executes the notebooks and exports them to PDF
+  make_colab_bundle.py              packages code + training data for the Colab sweep
+  make_colab_eval_bundle.py         packages code + test documents for the Colab evaluation
 
-notebooks/                     01–06 submission notebooks (see table above); pdf/ holds their PDF exports
-  colab_model_sweep.ipynb      time-boxed transformer sweep for the larger backbones on a Colab T4 GPU
-
-report/                        capstone report generation (template-based, reproducible)
-  content.py                   text of every report section + APA bibliography
-  build_report.py              fills the AAI-590 Word template (styles, two columns, captions, Works Cited)
-  build_all.py                 builds each weekly draft + the full draft (.docx and .pdf via Word)
-  make_data_figures.py         Data Summary figures and statistics (figures/data_stats.json)
-  make_method_figures.py       pipeline architecture diagram
-  make_pm_plan.py              project management plan (Gantt, Scrum/Kanban board, task table) as PDF
-  figures/                     generated report figures
-models/                        trained models (weights git-ignored; results.json + configs kept)
-  readiness_classifier/        the selected best model loaded by the Neural DQ agent
-tests/                         pytest suite (offline: heuristic agents, hashing embedder, TF-IDF model)
-  conftest.py                  fixtures: synthetic samples in all formats, isolated store/vector DB
-  test_units.py                parsers, dedup, PHI, integrity, chunking, extraction, LLM cost accounting
-  test_pipeline.py             end-to-end decisions for every document variant, human approval, RAG retrieval
-  test_neural.py               dataset corruptions, classifier training, Neural DQ agent integration
-data/                          generated at runtime (git-ignored): raw docs, cleaned corpus, training data,
-                               eval sets/results, registry DB, vector store, uploads
+notebooks/                          01–06 submission notebooks, pdf/ exports, two Colab notebooks
+models/                             per-run results.json + selected model config/tokenizer (weights git-ignored)
+report/                             report/presentation generation: content.py, build_report.py, build_all.py,
+                                    make_*_figures.py, make_pm_plan.py, build_deck.js, figures/
+tests/                              pytest suite: conftest.py, test_units.py, test_pipeline.py, test_neural.py
+data/                               generated at runtime (git-ignored); data/samples/ holds the synthetic demo files
 ```
+
+Model weights (up to 268 MB) exceed GitHub's file limit and are not committed. Notebooks 04–05 (or
+`notebooks/colab_model_sweep.ipynb`) recreate them; see [setup.md](setup.md).
 
 ---
 
-## Experiments
+## License
 
-```powershell
-python scripts/fetch_ctgov.py --n 40 --max-mb 6                        # real documents + ground truth
-python -m clinready.training.dataset                                   # weakly-supervised chunk dataset
-python -m clinready.training.train baseline                            # TF-IDF + LR
-python -m clinready.training.optimize                                  # transformer sweep + install best
-python scripts/build_eval_set.py --split-file data/training/dataset_summary.json --split test --out data/eval/test_docs
-python scripts/evaluate_gate.py --set data/eval/test_docs --name gate_offline_with_neural
-python scripts/evaluate_gate.py --set data/eval/test_docs --name gate_offline_no_neural --no-neural
-python scripts/evaluate_gate.py --set data/eval/test_docs --name gate_groq_llama70b --provider groq --model llama-3.3-70b-versatile
-python scripts/evaluate_rag.py  --set data/eval/test_docs --name rag_test_docs
-```
+This project is released under the [MIT License](LICENSE). ClinicalTrials.gov documents are public records provided
+by the U.S. National Library of Medicine; the demo documents in `data/samples/` are synthetic and fictional.
 
-The document-level evaluation uses only documents from the classifier's **test split**, so the neural agent is
-never evaluated on text it was trained on.
+---
 
-## Tests
+## Acknowledgments
 
-```powershell
-python -m pytest -q
-```
-
-## Limitations
-
-- Training labels come from synthetic corruptions of real text; they approximate, not reproduce, real-world defects.
-- The corpus is ~45 public documents; sponsor-internal documents (eTMF) would be the production source.
-- Scanned pages are detected but not OCR'd; adding OCR (Tesseract / Docling) is a natural extension.
-- LLM pricing in `config/settings.yaml` is approximate; verify against the provider's price list.
-- Demo documents are synthetic; the ZX-101 trial, sponsor and identifiers are fictional.
+Thanks to the AAI-590 instructor and the faculty of the University of San Diego M.S. Applied Artificial Intelligence
+program for their guidance and feedback throughout the course, and to the U.S. National Library of Medicine for
+making ClinicalTrials.gov data openly available.

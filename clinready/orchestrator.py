@@ -44,6 +44,7 @@ ProgressFn = Callable[[str, str, AgentResult | None], None]  # (agent, phase 'st
 
 
 class PipelineState(TypedDict, total=False):
+    """Shared state passed between the agents of the LangGraph pipeline."""
     run_id: str
     doc_id: str
     file_path: str
@@ -154,6 +155,7 @@ def _finalize(state: dict, ctx: Ctx) -> AgentResult:
 
 
 def build_graph(ctx: Ctx, progress: ProgressFn | None = None):
+    """Wire the agents into a LangGraph state machine with conditional routing."""
     from langgraph.graph import END, START, StateGraph
 
     seq = [0]
@@ -191,6 +193,7 @@ PIPELINE_ORDER = ["registry", "ingestion", "dedup", "extraction", "classic_dq", 
 
 def make_ctx(settings: dict, store: Store, run_id: str, doc_id: str | None = None,
              vectorstore_factory: Callable[[], Any] | None = None) -> Ctx:
+    """Build the agent context (settings, schema, store, LLM client, lazy vector store)."""
     return Ctx(settings=settings, schema=cfg.load_schema(), store=store,
                llm=LLMClient(settings, store, run_id=run_id, doc_id=doc_id), run_id=run_id,
                vectorstore_factory=vectorstore_factory or (lambda: VectorStore(settings)))
@@ -260,6 +263,7 @@ def approve_and_vectorize(doc_id: str, reviewer_note: str = "", *, settings: dic
 
 
 def reject_document(doc_id: str, reviewer_note: str = "", store: Store | None = None) -> None:
+    """Human-in-the-loop override: mark a held document as rejected."""
     store = store or Store()
     doc = store.get_document(doc_id) or {}
     store.upsert_document({"doc_id": doc_id, "filename": doc.get("filename", doc_id), "status": "rejected",
@@ -267,6 +271,7 @@ def reject_document(doc_id: str, reviewer_note: str = "", store: Store | None = 
 
 
 def delete_document(doc_id: str, *, settings: dict | None = None, store: Store | None = None) -> None:
+    """Remove a document from the registry, the vector store and the processed cache."""
     settings = settings or cfg.load_settings()
     store = store or Store()
     try:

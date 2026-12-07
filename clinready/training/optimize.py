@@ -25,6 +25,7 @@ BEST_DIR = MODELS / "readiness_classifier"
 
 
 def run_name(model: str, lr: float, max_len: int) -> str:
+    """Directory name of a sweep run, e.g. readiness_distilbert-base-uncased_lr5e-05_len256."""
     return f"readiness_{model.split('/')[-1]}_lr{lr:g}_len{max_len}"
 
 
@@ -55,6 +56,7 @@ def sweep(backbones=DEFAULT_BACKBONES, lrs=DEFAULT_LRS, max_lens=(256,), epochs:
 
 
 def summarise(res: dict, out: Path) -> dict:
+    """One comparison-table row from a run's results.json."""
     return {"run": out.name, "model": res["model"], "lr": res["lr"], "max_len": res["max_len"],
             "params_m": res.get("params_millions"), "epochs_run": res.get("epochs_run"),
             "train_min": round(res.get("train_seconds", 0) / 60, 1),
@@ -75,6 +77,7 @@ def collect_results() -> pd.DataFrame:
 
 
 def has_weights(p: Path) -> bool:
+    """Whether a model directory contains trained weights."""
     return any(p.glob("*.safetensors")) or any(p.glob("*.bin"))
 
 
@@ -113,11 +116,13 @@ def rule_based_predict(text: str) -> int:
 
 
 def evaluate_rules(split: str = "test", data_dir: Path = DATA) -> dict:
+    """Metrics of the rule-based comparator on one split."""
     rows = load_split(data_dir / f"readiness_{split}.jsonl")
     return metrics([r["label_id"] for r in rows], [rule_based_predict(r["text"]) for r in rows])
 
 
 def main() -> int:
+    """Command-line entry point: run the sweep and install the best model."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--backbones", nargs="+", default=DEFAULT_BACKBONES)

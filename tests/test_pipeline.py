@@ -1,3 +1,4 @@
+"""End-to-end tests: decision for every document variant, PHI hard rule, human approval and RAG retrieval."""
 from clinready.orchestrator import approve_and_vectorize, run_pipeline
 from clinready.rag import ask
 

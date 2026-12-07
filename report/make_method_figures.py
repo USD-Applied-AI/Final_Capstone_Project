@@ -16,6 +16,7 @@ FILL = {"det": "#eef3fb", "llm": "#fdeee5", "nn": "#e6f6f1", "out_ok": "#e3f5e6"
 
 
 def box(ax, x, y, w, h, text, kind, sub=None):
+    """Draw one rounded pipeline box with a title and optional subtitle."""
     ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.01,rounding_size=0.12",
                                 fc=FILL[kind], ec="#9aa4b2", lw=.8))
     ax.text(x, y + (0.09 if sub else 0), text, ha="center", va="center", fontsize=7.2, color=INK, weight="bold")
@@ -24,6 +25,7 @@ def box(ax, x, y, w, h, text, kind, sub=None):
 
 
 def arrow(ax, x1, y1, x2, y2, label=None, dashed=False, lx=0.0, ly=0.0):
+    """Draw an arrow between two points, optionally dashed and labelled."""
     ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=7, lw=.8, color="#6b7280",
                                  linestyle=(0, (3, 2)) if dashed else "-", shrinkA=0, shrinkB=0))
     if label:
@@ -32,6 +34,7 @@ def arrow(ax, x1, y1, x2, y2, label=None, dashed=False, lx=0.0, ly=0.0):
 
 
 def main() -> int:
+    """Create the pipeline architecture diagram."""
     OUT.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(3.4, 5.6))
     ax.set_xlim(0, 4.1); ax.set_ylim(-0.25, 11.4); ax.axis("off")

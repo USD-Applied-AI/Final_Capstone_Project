@@ -29,6 +29,7 @@ plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.titlesize": 9
 
 
 def main() -> int:
+    """Create the Data Summary figures and statistics."""
     OUT.mkdir(parents=True, exist_ok=True)
     corpus = pd.read_json(ROOT / "data/processed_corpus/corpus.jsonl", lines=True)
     clean_rep = pd.read_csv(ROOT / "data/processed_corpus/cleaning_report.csv")

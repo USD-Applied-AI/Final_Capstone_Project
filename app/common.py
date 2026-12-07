@@ -30,21 +30,25 @@ SEQ_BLUE = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#
 
 @st.cache_resource
 def get_store() -> Store:
+    """Return the process-wide SQLite store (cached across Streamlit reruns)."""
     return Store()
 
 
 def get_settings() -> dict:
+    """Return the settings for this browser session, loading config/settings.yaml on first use."""
     if "settings" not in st.session_state:
         st.session_state.settings = cfg.load_settings()
     return st.session_state.settings
 
 
 def reload_settings() -> dict:
+    """Discard session edits and reload the settings from disk."""
     st.session_state.settings = cfg.load_settings()
     return st.session_state.settings
 
 
 def status_key(decision: str | None) -> str:
+    """Map a decision string (e.g. 'approved (manual)') to one of the status palette keys."""
     d = (decision or "").lower()
     for k in STATUS:
         if d.startswith(k):
@@ -53,28 +57,33 @@ def status_key(decision: str | None) -> str:
 
 
 def decision_badge(decision: str | None) -> str:
+    """Markdown badge (icon + upper-case label) for a decision."""
     k = status_key(decision)
     return f"{STATUS_ICON[k]} **{(decision or k).upper()}**"
 
 
 def agent_label(name: str) -> str:
+    """Icon + human-readable name of an agent."""
     info = AGENT_INFO.get(name, {})
     return f"{info.get('icon', '•')} {info.get('label', name)}"
 
 
 def fmt_usd(x: float | None, digits: int = 4) -> str:
+    """Format a dollar amount, or an em dash when missing."""
     if x is None or pd.isna(x):
         return "—"
     return f"${x:,.{digits}f}"
 
 
 def fmt_ts(ts: float | None) -> str:
+    """Format a UNIX timestamp as local date-time, or an em dash when missing."""
     if ts is None or pd.isna(ts):
         return "—"
     return dt.datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def style_fig(fig: go.Figure, height: int = 320, legend: bool = True) -> go.Figure:
+    """Apply the shared chart style (palette, fonts, gridlines, rounded bars) to a Plotly figure."""
     fig.update_layout(
         template="plotly_white", height=height, margin=dict(l=8, r=8, t=36, b=8),
         font=dict(family="Inter, Segoe UI, sans-serif", size=12, color=INK),
@@ -90,6 +99,7 @@ def style_fig(fig: go.Figure, height: int = 320, legend: bool = True) -> go.Figu
 
 
 def gauge(score: float | None, title: str = "AI-Readiness", approve: float = 75, remediate: float = 55) -> go.Figure:
+    """Readiness gauge (0-100) coloured by decision band, with the approve threshold marked."""
     score = score or 0
     color = STATUS["approved"] if score >= approve else STATUS["remediate"] if score >= remediate else STATUS["rejected"]
     fig = go.Figure(go.Indicator(
@@ -106,6 +116,7 @@ def gauge(score: float | None, title: str = "AI-Readiness", approve: float = 75,
 
 
 def dimension_bars(dims: dict, title: str) -> go.Figure:
+    """Horizontal bar chart of dimension scores coloured by decision band."""
     names = list(dims.keys())
     scores = [dims[n]["score"] for n in names]
     colors = [STATUS["approved"] if s >= 75 else STATUS["remediate"] if s >= 55 else STATUS["rejected"] for s in scores]
@@ -120,6 +131,7 @@ def dimension_bars(dims: dict, title: str) -> go.Figure:
 
 
 def provider_badge(settings: dict) -> None:
+    """Show the active LLM provider (and a missing-key warning) in the sidebar."""
     provider = cfg.get(settings, "llm.provider", "offline")
     if provider == "offline":
         st.sidebar.warning("LLM mode: **offline heuristics**\n\nSet a provider in ⚙️ Configuration to use real LLM agents.")
@@ -130,6 +142,7 @@ def provider_badge(settings: dict) -> None:
 
 
 def legend_caption() -> None:
+    """Caption explaining the status icons used across the dashboards."""
     st.caption("Status key: ✅ approved (vectorized) · 🟡 remediate (human review) · ⛔ rejected · ♻️ duplicate (reused)")
 
 

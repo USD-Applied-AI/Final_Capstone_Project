@@ -21,6 +21,7 @@ class Ctx:
 
     @property
     def vs(self):
+        """Vector store, created lazily on first use."""
         if self._vs is None:
             self._vs = self.vectorstore_factory()
         return self._vs
