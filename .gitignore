@@ -39,3 +39,6 @@ ClinReady_Introduction_Draft.docx
 
 # downloaded result bundles (large; extracted contents are tracked instead)
 *.zip
+
+# final presentation (submitted separately; rebuild with report/build_deck.js)
+Presentation/
