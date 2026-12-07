@@ -79,7 +79,7 @@ async function icon(Comp, color, size = 256) {
   s.addText("Gaurav Kulkarni  ·  AAI-590 Capstone  ·  M.S. Applied Artificial Intelligence, University of San Diego",
     { x: 0.8, y: 6.5, w: 11.7, h: 0.4, fontSize: 14, color: "B9D3D8", isTextBox: true, margin: 0 });
   await circleIcon(s, fa.FaUserShield, 0.8, 0.8, 1.1, HEX.accent2);
-  notes(s, "Hi, I'm Gaurav. My capstone is ClinReady: a gateway that decides whether a clinical trial document is fit for AI before it goes into a vector database. Think of it as a bouncer at the door of your RAG system.");
+  notes(s, "Hi everyone, I'm Gaurav Kulkarni, and this is my AAI-590 capstone: ClinReady. ClinReady answers one simple question: is this clinical trial document actually ready for AI? You can think of it as a friendly bouncer standing at the door of your vector database.");
 
   // ------------------------------------------------------------------ 2. problem
   pres.addSection({ title: "Problem" });
@@ -100,7 +100,7 @@ async function icon(Comp, color, size = 256) {
     s.addText(stats[i].t, { x: x + 0.35, y: 4.9, w: 3.2, h: 1.0, fontSize: 15, color: C.text1, isTextBox: true, margin: 0, valign: "top" });
     s.addText(stats[i].src, { x: x + 0.35, y: 5.95, w: 3.2, h: 0.35, fontSize: 11, italic: true, color: "6B7B84", isTextBox: true, margin: 0 });
   }
-  notes(s, "Here's the problem. Gartner expects 60% of AI projects without AI-ready data to be abandoned. In my own corpus, a median 16% of every document is boilerplate like headers and page numbers, and 4 of 46 downloads were pure scans with no text at all. Yet these files usually get embedded as-is, by several teams, over and over.");
+  notes(s, "Here's the problem. Pharma teams want to chat with their trial documents using retrieval-augmented generation, but nobody checks whether a document is fit to be embedded. Gartner expects sixty percent of AI projects without AI-ready data to be abandoned. In my own sample, sixteen percent of a typical document is just repeated headers, footers and page numbers, and four out of forty-six downloads were image-only scans with no readable text at all. Garbage in, hallucination out.");
 
   // ------------------------------------------------------------------ 3. solution diagram
   pres.addSection({ title: "Solution" });
@@ -142,7 +142,7 @@ async function icon(Comp, color, size = 256) {
   s.addShape(pres.shapes.LEFT_ARROW, { x: 7.0, y: 5.0, w: 0.35, h: 0.35, fill: { color: "9FB4BA" }, line: { color: "9FB4BA" } });
   s.addText("Approved documents land once in a shared vector database behind a RAG assistant, with every agent step, LLM call and cent of cost visible.",
     { x: 7.4, y: 5.8, w: 5.3, h: 0.8, fontSize: 13, italic: true, color: "4A5A63", isTextBox: true, margin: 0 });
-  notes(s, "ClinReady is a team of AI agents. First it checks whether we've already seen the file, and cleans it. Then three independent judges score it: classic data-quality rules, an LLM judge that reads it like a reviewer, and a neural model I fine-tuned. Their verdicts become one AI-Readiness Score. Good documents are embedded once and shared; borderline ones go to a human; bad ones are rejected.");
+  notes(s, "So I built ClinReady, a team of AI agents with one gate and three judges. When a document is uploaded, ClinReady first checks whether it has seen that file before, even in another format, and cleans it. Then three independent judges score it: nine classic data-quality rules, an LLM that reads it like a reviewer, and a neural model that I fine-tuned myself. Their verdicts become one AI-Readiness Score. Good documents are embedded once and shared with every team, borderline ones go to a human reviewer, and bad ones are rejected.");
 
   // ------------------------------------------------------------------ 4. data
   pres.addSection({ title: "Data and model" });
@@ -173,7 +173,7 @@ async function icon(Comp, color, size = 256) {
   card(s, 4.5, 6.35, 8.2, 0.55, "FFF4E5", "gotcha");
   s.addText("3,774 labelled chunks, split by document.  EDA caught a cheat: fragments were 40% shorter, so I made every twin the same length.",
     { x: 4.65, y: 6.35, w: 8.0, h: 0.55, fontSize: 13, color: C.text1, isTextBox: true, margin: 0, valign: "middle" });
-  notes(s, "The data is real: 46 protocols, analysis plans and consent forms from ClinicalTrials.gov. Nobody labels 'bad chunks', so I created them: every clean chunk got an evil twin with OCR noise, shuffled sentences, fake patient identifiers, or a broken fragment. That's 3,774 labelled chunks. Fun fact: exploratory analysis caught my first dataset cheating - fragments were 40% shorter, so a model could just measure length. I fixed it so every twin is the same length.");
+  notes(s, "The data is real: forty-six protocols, analysis plans and consent forms from ClinicalTrials.gov, covering thirty-one trials and over sixteen hundred pages. The challenge is that nobody labels bad chunks of text, so I created them. Every clean chunk got an evil twin: OCR noise, shuffled sentences, fake patient identifiers, or a broken fragment. That gave me about three thousand eight hundred labelled chunks. And a fun twist: my exploratory analysis caught the first dataset cheating. Fragments were forty percent shorter, so I made every twin the same length.");
 
   // ------------------------------------------------------------------ 5. training sweep
   s = pres.addSlide({ masterName: "Content", sectionTitle: "Data and model" });
@@ -195,7 +195,7 @@ async function icon(Comp, color, size = 256) {
     s.addText([{ text: wins[i][0], options: { bold: true, breakLine: true, fontSize: 16 } }, { text: wins[i][1], options: { fontSize: 13, color: "4A5A63" } }],
       { x: 9.55, y: y + 0.1, w: 3.05, h: 1.25, color: C.text1, isTextBox: true, margin: 0, valign: "middle" });
   }
-  notes(s, "I fine-tuned five transformer backbones at two learning rates each, plus a sequence-length test: eleven runs. Small ones on my laptop, bigger ones on a free Colab GPU. DistilBERT won by a hair, and the tiny biomedical model, five times smaller, was practically tied. Training the winner took 53 seconds on Colab, versus an estimated eight hours on my laptop.");
+  notes(s, "Next, training. I fine-tuned five transformer models in eleven training runs: the small ones on my laptop, the bigger ones on a free Colab GPU. DistilBERT won, with a validation score of 0.76. But the tiny biomedical model, five times smaller, was practically tied. And training the winner took just fifty-three seconds on Colab, compared with an estimated eight hours on my laptop.");
 
   // ------------------------------------------------------------------ 6. per-class
   pres.addSection({ title: "Results" });
@@ -217,7 +217,7 @@ async function icon(Comp, color, size = 256) {
   await circleIcon(s, fa.FaShuffle, 9.4, 4.4, 0.7, HEX.accent5);
   s.addText([{ text: "Our nemesis: shuffled text", options: { bold: true, breakLine: true, fontSize: 15 } }, { text: "F1 0.09. Each sentence still reads fine on its own, so the model shrugs.", options: { fontSize: 13 } }],
     { x: 9.4, y: 5.15, w: 3.15, h: 1.45, color: C.text1, isTextBox: true, margin: 0, valign: "top" });
-  notes(s, "On 868 chunks the model never saw, the fine-tuned model lifts macro-F1 from 0.65 for the rules to 0.78. It's near-perfect on OCR noise and patient identifiers, and it's the only approach that really catches fragments. Its nemesis is shuffled text: every sentence still reads fine on its own, so it scores just 0.09 there.");
+  notes(s, "So, does the neural judge beat the rules? Mostly, yes. On eight hundred and sixty-eight chunks it had never seen, the macro-F1 score goes from 0.65 for hand-written rules to 0.78. It's almost perfect on OCR noise and patient identifiers, and it's the only approach that really catches broken fragments. Its nemesis is shuffled text: each sentence still reads fine on its own, so the model just shrugs.");
 
   // ------------------------------------------------------------------ 7. gate
   s = pres.addSlide({ masterName: "Content", sectionTitle: "Results" });
@@ -237,7 +237,7 @@ async function icon(Comp, color, size = 256) {
   });
   s.addText("You can't spot what isn't there: missing and truncated content still slips past chunk-level checks.",
     { x: 4.6, y: 6.2, w: 8.1, h: 0.6, fontSize: 14, italic: true, color: C.text2, isTextBox: true, margin: 0 });
-  notes(s, "At document level, on 31 files built from seven unseen documents, the gate flags bad documents with 0.80 precision and 0.75 recall, and keeps 12 of 16 degraded files out of the vector database. OCR noise, identifiers, lost layout and scans are always caught. The weak spot: missing or truncated content. The text that's left is perfectly clean, and you can't spot what isn't there.");
+  notes(s, "At the document level, on files the model never saw, the gate catches bad documents with eighty percent precision and seventy-five percent recall, and keeps twelve of sixteen damaged files out of the vector database. OCR noise, patient data, lost layouts and scans are always caught. The weak spot is missing content: the text that's left is perfectly clean, and you can't spot what isn't there.");
 
   // ------------------------------------------------------------------ 8. RAG
   s = pres.addSlide({ masterName: "Content", sectionTitle: "Results" });
@@ -260,33 +260,9 @@ async function icon(Comp, color, size = 256) {
     s.addText([{ text: rag[i][0], options: { bold: true, breakLine: true, fontSize: 16 } }, { text: rag[i][1], options: { fontSize: 12, color: "4A5A63" } }],
       { x: 9.95, y: y + 0.1, w: 2.65, h: 1.25, color: C.text1, isTextBox: true, margin: 0, valign: "middle" });
   }
-  notes(s, "The big question: does gating actually help RAG? I built two knowledge bases from the same files, one with the gate and one without, and asked 35 questions taken from the trial registry. The gated one retrieves about 20% more relevant passages while storing 25% fewer chunks. Honest caveat: this is a small pilot and the answers weren't generated by an LLM, so the gains are small, but they point the right way.");
+  notes(s, "And the big question: does gating actually make RAG better? I built two knowledge bases from the same files, one with the gate and one without. The gated one retrieved about twenty percent more relevant passages while storing a quarter fewer chunks. It's a small pilot, so the gains are modest, but they point in the right direction.");
 
-  // ------------------------------------------------------------------ 9. demo
-  pres.addSection({ title: "Demo" });
-  s = pres.addSlide({ masterName: "Content", sectionTitle: "Demo" });
-  s.addText("Live demo: ClinReady in action", { placeholder: "title" });
-  const demo = [["1", "Upload a document", "PDF, Word, PowerPoint or text", fa.FaFileArrowUp],
-                ["2", "Watch the agents work", "each step and decision, live", fa.FaPersonRunning],
-                ["3", "Open the trace & dashboards", "quality, cost, latency per agent", fa.FaChartColumn],
-                ["4", "Ask the RAG assistant", "answers with cited sources", fa.FaComments]];
-  for (let i = 0; i < 4; i++) {
-    const x = 0.6 + i * 3.1;
-    card(s, x, 1.6, 2.85, 2.55, HEX.lt2, `demo${i}`);
-    await circleIcon(s, demo[i][3], x + 0.95, 1.85, 0.95, HEX.accent1);
-    s.addText([{ text: demo[i][0] + ". " + demo[i][1], options: { bold: true, breakLine: true, fontSize: 16 } }, { text: demo[i][2], options: { fontSize: 13, color: "4A5A63" } }],
-      { x: x + 0.2, y: 2.95, w: 2.45, h: 1.4, align: "center", color: C.text1, isTextBox: true, margin: 0, valign: "top" });
-  }
-  const thr = [["~4 s", "per document (T4 GPU)"], ["2.4 ms", "per chunk classification"], ["$0", "offline mode, no API key"], ["26", "automated tests passing"]];
-  for (let i = 0; i < 4; i++) {
-    const x = 0.6 + i * 3.1;
-    card(s, x, 4.5, 2.85, 1.7, HEX.dk2, `thr${i}`);
-    s.addText([{ text: thr[i][0], options: { fontSize: 34, bold: true, breakLine: true } }, { text: thr[i][1], options: { fontSize: 13 } }],
-      { x: x + 0.2, y: 4.5, w: 2.45, h: 1.7, align: "center", color: C.background1, isTextBox: true, margin: 0, valign: "middle" });
-  }
-  notes(s, "[Switch to the app] I upload a protocol and you can watch each agent work: cleaning, duplicate check, the three judges, the score. The trace explorer shows every step and LLM call, the dashboards show quality and cost per agent, and the assistant answers questions with cited sources. Throughput: about 4 seconds per document on a GPU, 2.4 milliseconds per chunk for the neural judge, and it runs for free in offline mode.");
-
-  // ------------------------------------------------------------------ 10. lessons
+  // ------------------------------------------------------------------ 9. lessons
   pres.addSection({ title: "Wrap-up" });
   s = pres.addSlide({ masterName: "Content", sectionTitle: "Wrap-up" });
   s.addText("What I learned and what's next", { placeholder: "title" });
@@ -309,17 +285,42 @@ async function icon(Comp, color, size = 256) {
     { text: "Normalise text before deduplication", options: { bullet: true, breakLine: true } },
     { text: "Learn from real reviewer decisions; add OCR and eTMF connectors", options: { bullet: true } },
   ], { x: 7.9, y: 2.65, w: 4.6, h: 3.5, fontSize: 17, color: C.background1, paraSpaceAfter: 16, isTextBox: true, margin: 0, valign: "top" });
-  notes(s, "Three lessons. First, exploratory analysis saved me from my own model cheating. Second, a small domain-specific model can match a big general one, which matters when you score every chunk. Third, some defects need the big picture, not chunk-by-chunk checks. Next I'd run the LLM judge with open-source models, add document-level coherence checks, normalise text before deduplication, and learn from real reviewer decisions.");
+  notes(s, "Three lessons. Exploratory analysis saves you from yourself. A small domain-specific model can match a big general one. And some defects need the big picture, not chunk-by-chunk checks. Next, I'd add an open-source LLM judge, document-level coherence checks, and learning from real reviewer decisions.");
 
-  // ------------------------------------------------------------------ 11. thanks
-  s = pres.addSlide({ masterName: "Title Dark", sectionTitle: "Wrap-up" });
+  // ------------------------------------------------------------------ 10. demo
+  pres.addSection({ title: "Demo" });
+  s = pres.addSlide({ masterName: "Content", sectionTitle: "Demo" });
+  s.addText("Live demo: ClinReady in action", { placeholder: "title" });
+  const demo = [["1", "Upload a document", "PDF, Word, PowerPoint or text", fa.FaFileArrowUp],
+                ["2", "Watch the agents work", "each step and decision, live", fa.FaPersonRunning],
+                ["3", "Open the trace & dashboards", "quality, cost, latency per agent", fa.FaChartColumn],
+                ["4", "Ask the RAG assistant", "answers with cited sources", fa.FaComments]];
+  for (let i = 0; i < 4; i++) {
+    const x = 0.6 + i * 3.1;
+    card(s, x, 1.6, 2.85, 2.55, HEX.lt2, `demo${i}`);
+    await circleIcon(s, demo[i][3], x + 0.95, 1.85, 0.95, HEX.accent1);
+    s.addText([{ text: demo[i][0] + ". " + demo[i][1], options: { bold: true, breakLine: true, fontSize: 16 } }, { text: demo[i][2], options: { fontSize: 13, color: "4A5A63" } }],
+      { x: x + 0.2, y: 2.95, w: 2.45, h: 1.4, align: "center", color: C.text1, isTextBox: true, margin: 0, valign: "top" });
+  }
+  const thr = [["~4 s", "per document (T4 GPU)"], ["2.4 ms", "per chunk classification"], ["$0", "offline mode, no API key"], ["26", "automated tests passing"]];
+  for (let i = 0; i < 4; i++) {
+    const x = 0.6 + i * 3.1;
+    card(s, x, 4.5, 2.85, 1.7, HEX.dk2, `thr${i}`);
+    s.addText([{ text: thr[i][0], options: { fontSize: 34, bold: true, breakLine: true } }, { text: thr[i][1], options: { fontSize: 13 } }],
+      { x: x + 0.2, y: 4.5, w: 2.45, h: 1.7, align: "center", color: C.background1, isTextBox: true, margin: 0, valign: "middle" });
+  }
+  notes(s, "Now, let's move on to the demo and see ClinReady in action.");
+
+  // ------------------------------------------------------------------ 11. thanks (after the demo)
+  pres.addSection({ title: "Close" });
+  s = pres.addSlide({ masterName: "Title Dark", sectionTitle: "Close" });
   s.addText("Thank you!", { placeholder: "title" });
   s.addText([
     { text: "Clean documents in, trustworthy answers out.", options: { breakLine: true, italic: true } },
     { text: "github.com/USD-Applied-AI/Final_Capstone_Project", options: { fontSize: 18 } },
   ], { placeholder: "body" });
   await circleIcon(s, fa.FaGithub, 0.8, 0.8, 1.1, HEX.accent1);
-  notes(s, "That's ClinReady: clean documents in, trustworthy answers out. The code, notebooks and report are on GitHub. Thank you!");
+  notes(s, "[After the demo] That's ClinReady: clean documents in, trustworthy answers out. The code, notebooks and report are on GitHub. Thank you!");
 
   await pres.writeFile({ fileName: OUT });
   if (APPLY_THEME) {
