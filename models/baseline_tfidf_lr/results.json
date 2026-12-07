@@ -1,8 +1,8 @@
 {
   "model": "tfidf+logreg",
   "C": 4.0,
-  "train_seconds": 25.3,
-  "val_ms_per_chunk": 2.569,
+  "train_seconds": 20.0,
+  "val_ms_per_chunk": 7.696,
   "val": {
     "accuracy": 0.7037,
     "macro_f1": 0.5522,
@@ -91,7 +91,7 @@
       ]
     ]
   },
-  "test_ms_per_chunk": 2.554,
+  "test_ms_per_chunk": 5.022,
   "test": {
     "accuracy": 0.7005,
     "macro_f1": 0.5433,
