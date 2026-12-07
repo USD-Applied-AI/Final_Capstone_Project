@@ -46,3 +46,6 @@ Instruction-README_GitHub-AAI*.docx
 
 # Canvas upload package (generated)
 GitHub_Submission/
+
+# test upload pack (real ClinicalTrials.gov files + degraded copies; regenerate from data/eval)
+Test_Documents/
