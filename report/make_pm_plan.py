@@ -28,24 +28,24 @@ WEEKS = [(f"Week {i + 1}", D(10, 20) + dt.timedelta(days=7 * i)) for i in range(
 
 # (task, phase, start, end, reviewer, review_date, deliverable/milestone or "")
 TASKS = [
-    ("Form (solo) team on Canvas, select topic", "Planning", D(10, 20), D(10, 21), "Instructor (topic feedback)", D(10, 22), ""),
+    ("Form (solo) team on Canvas, select topic", "Planning", D(10, 20), D(10, 21), "Self review (scope & feasibility)", D(10, 22), ""),
     ("Identify dataset; verify ClinicalTrials.gov API", "Data", D(10, 21), D(10, 23), "Self-review (data access check)", D(10, 23), ""),
-    ("Introduction draft (A1)", "Reporting & delivery", D(10, 22), D(10, 25), "Self review -> Instructor", D(10, 26), "A1 due"),
-    ("Project management plan (A2)", "Planning", D(10, 27), D(10, 31), "Self review -> Instructor", D(11, 1), "A2 due"),
+    ("Introduction draft (A1)", "Reporting & delivery", D(10, 22), D(10, 25), "Self writing review (checklist)", D(10, 26), "A1 due"),
+    ("Project management plan (A2)", "Planning", D(10, 27), D(10, 31), "Self writing review (checklist)", D(11, 1), "A2 due"),
     ("Repo, environment, data collector script", "Data", D(10, 28), D(11, 2), "Self code review + smoke test", D(11, 2), ""),
     ("Data cleaning module; cleaned corpus", "Data", D(11, 3), D(11, 6), "Self code review + unit tests", D(11, 6), ""),
     ("Exploratory data analysis notebook", "Data", D(11, 5), D(11, 8), "Self review of figures/findings", D(11, 8), ""),
-    ("Data Summary draft (A3)", "Reporting & delivery", D(11, 6), D(11, 8), "Self review -> Instructor", D(11, 9), "A3 due"),
-    ("Select ML methods and tools", "Modeling & pipeline", D(11, 10), D(11, 12), "Instructor check-in meeting", D(11, 12), "Prof. meeting"),
-    ("Literature review draft (A4)", "Reporting & delivery", D(11, 11), D(11, 15), "Self review -> Instructor", D(11, 16), "A4 due"),
+    ("Data Summary draft (A3)", "Reporting & delivery", D(11, 6), D(11, 8), "Self writing review (checklist)", D(11, 9), "A3 due"),
+    ("Select ML methods and tools", "Modeling & pipeline", D(11, 10), D(11, 12), "Self review (method comparison)", D(11, 12), ""),
+    ("Literature review draft (A4)", "Reporting & delivery", D(11, 11), D(11, 15), "Self writing review (checklist)", D(11, 16), "A4 due"),
     ("Agents: registry, ingestion, dedup, extraction", "Modeling & pipeline", D(11, 13), D(11, 19), "Self code review + pipeline tests", D(11, 19), ""),
     ("Agents: classic/context DQ, scoring, vectorize, RAG", "Modeling & pipeline", D(11, 17), D(11, 22), "Self code review + e2e tests", D(11, 22), ""),
     ("Weakly supervised dataset + baseline model", "Modeling & pipeline", D(11, 18), D(11, 21), "Self review (leakage checks)", D(11, 21), ""),
-    ("Methodology draft (A5)", "Reporting & delivery", D(11, 19), D(11, 22), "Self review -> Instructor", D(11, 23), "A5 due"),
+    ("Methodology draft (A5)", "Reporting & delivery", D(11, 19), D(11, 22), "Self writing review (checklist)", D(11, 23), "A5 due"),
     ("Streamlit UI: trace, quality & cost dashboards", "Modeling & pipeline", D(11, 22), D(11, 26), "Self UX review + UI tests", D(11, 27), ""),
     ("Fine-tune transformer; optimisation sweep", "Modeling & pipeline", D(11, 24), D(11, 28), "Self review of curves/metrics", D(11, 28), ""),
     ("Evaluation: readiness gate + RAG experiments", "Evaluation", D(11, 26), D(11, 29), "Self review of results", D(11, 30), ""),
-    ("Results & Conclusion draft (A6)", "Reporting & delivery", D(11, 28), D(11, 29), "Self review -> Instructor", D(11, 30), "A6 due"),
+    ("Results & Conclusion draft (A6)", "Reporting & delivery", D(11, 28), D(11, 29), "Self writing review (checklist)", D(11, 30), "A6 due"),
     ("Final report: revise sections, abstract", "Reporting & delivery", D(12, 1), D(12, 4), "Self review (page limit, APA)", D(12, 5), ""),
     ("GitHub clean-up, README, notebook PDFs", "Reporting & delivery", D(12, 1), D(12, 3), "Self review (fresh-clone run)", D(12, 4), ""),
     ("Presentation slides (>= 3 visualisations)", "Reporting & delivery", D(12, 2), D(12, 4), "Self rehearsal + timing", D(12, 5), ""),
@@ -152,8 +152,8 @@ def table(pdf):
     ax = fig.add_axes([0.03, 0.04, 0.94, 0.84]); ax.axis("off")
     fig.suptitle("ClinReady - Task assignments, dates and reviews", x=0.03, ha="left", fontsize=14, weight="bold")
     fig.text(0.03, 0.905, "Every task is owned by the single team member and has a dedicated review step before its due "
-                          "date.\nCode: self code review + automated tests.  Writing: self review, then instructor "
-                          "feedback on the weekly draft.", fontsize=8.5, color=INK2)
+                          "date.\nCode: self code review + automated tests.  Writing: self review against the assignment "
+                          "checklist before submission.", fontsize=8.5, color=INK2)
     rows = [[f"{i + 1}", t[0], t[1], OWNER, f"{t[2]:%b %d}", f"{t[3]:%b %d}", t[4], f"{t[5]:%b %d}", t[6]]
             for i, t in enumerate(TASKS)]
     header = ["#", "Task", "Phase", "Assigned to", "Start", "End", "Reviewer / review type", "Review", "Milestone"]
